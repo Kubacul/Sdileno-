@@ -1,8 +1,18 @@
 {
-  "verze": "1.2.0",
+  "verze": "1.3.0",
   "datum": "2026-11-29",
-  "soubor": "verze/Tatka-tablet-1.2.0.zip",
+  "soubor": "verze/Tatka-tablet-1.3.0.zip",
   "historie": [
+    {
+      "verze": "1.3.0",
+      "datum": "2026-11-29",
+      "zmeny": [
+        "Aktualizace se hledají automaticky – minutu po spuštění a pak každých 6 hodin.",
+        "Když je nová verze, tablet ukáže okno se změnami a zeptá se, jestli aktualizovat (jen v hlavním menu, ne při přehrávání).",
+        "Na tlačítku Nastavení se objeví „• nová verze“, dokud se neaktualizuje.",
+        "Automatické hledání jde vypnout v C:\\MedialniCentrum\\nastaveni.txt (AutoAktualizace = ne)."
+      ]
+    },
     {
       "verze": "1.2.0",
       "datum": "2026-11-29",

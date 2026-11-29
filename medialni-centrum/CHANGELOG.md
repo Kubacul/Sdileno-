@@ -1,5 +1,14 @@
 # Mediální centrum – přehled změn
 
+## 1.3.0 (2026-11-29)
+
+- Aktualizace se hledají automaticky – minutu po spuštění a pak každých 6 hodin.
+- Když je nová verze, tablet ukáže okno se změnami a zeptá se, jestli aktualizovat (jen v hlavním menu, ne při přehrávání).
+- Na tlačítku Nastavení se objeví „• nová verze“, dokud se neaktualizuje.
+- Automatické hledání jde vypnout v C:\MedialniCentrum\nastaveni.txt (AutoAktualizace = ne).
+
+Stáhnout: [Tatka-tablet-1.3.0.zip](verze/Tatka-tablet-1.3.0.zip)
+
 ## 1.2.0 (2026-11-29)
 
 - Druhé klepnutí na YouTube, YouTube Music, Karaoke nebo Internet vrátí už otevřené okno – neotevírá se nové.
