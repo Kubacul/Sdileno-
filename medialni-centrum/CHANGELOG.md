@@ -1,5 +1,14 @@
 # Mediální centrum – přehled změn
 
+## 1.2.0 (2026-11-29)
+
+- Druhé klepnutí na YouTube, YouTube Music, Karaoke nebo Internet vrátí už otevřené okno – neotevírá se nové.
+- Dlaždice běžící aplikace má bílý rámeček a ukazuje, co je otevřené (název videa nebo písničky).
+- Ovládací lišta: nové tlačítko ⌂ Menu – návrat do menu, hudba hraje dál (třeba kvůli přepnutí zvuku).
+- Tlačítko ✕ Zavřít na liště aplikaci zavře (dřív ✕ Zpět).
+
+Stáhnout: [Tatka-tablet-1.2.0.zip](verze/Tatka-tablet-1.2.0.zip)
+
 ## 1.1.0 (2026-11-29)
 
 - Ovládací lišta u pravého okraje nad YouTube, videem a fotkami: Zpět, hlasitost + / −, přepnutí výstupu zvuku.

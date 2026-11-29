@@ -1,8 +1,18 @@
 {
-  "verze": "1.1.0",
+  "verze": "1.2.0",
   "datum": "2026-11-29",
-  "soubor": "verze/Tatka-tablet-1.1.0.zip",
+  "soubor": "verze/Tatka-tablet-1.2.0.zip",
   "historie": [
+    {
+      "verze": "1.2.0",
+      "datum": "2026-11-29",
+      "zmeny": [
+        "Druhé klepnutí na YouTube, YouTube Music, Karaoke nebo Internet vrátí už otevřené okno – neotevírá se nové.",
+        "Dlaždice běžící aplikace má bílý rámeček a ukazuje, co je otevřené (název videa nebo písničky).",
+        "Ovládací lišta: nové tlačítko ⌂ Menu – návrat do menu, hudba hraje dál (třeba kvůli přepnutí zvuku).",
+        "Tlačítko ✕ Zavřít na liště aplikaci zavře (dřív ✕ Zpět)."
+      ]
+    },
     {
       "verze": "1.1.0",
       "datum": "2026-11-29",
