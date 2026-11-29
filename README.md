@@ -8,4 +8,4 @@ Návody a dokumenty ke sdílení.
 
 ## Mediální centrum pro tablet
 
-- [Mediální centrum – instalační balíček (ZIP)](medialni-centrum/Tatka-tablet.zip): z tabletu s Windows 8.1 / 10 udělá mediální centrum s velkými dlaždicemi (YouTube, hudba, karaoke, videa, fotky, přepínání obrazu a zvuku). Stáhnout přímo: https://github.com/Kubacul/Sdileno-/raw/main/medialni-centrum/Tatka-tablet.zip – rozbalit, přečíst `NAVOD.txt` a spustit `1-NASTAVIT-TABLET.cmd`.
+- [Mediální centrum – instalace, verze a změny](medialni-centrum/): z tabletu s Windows 8.1 / 10 udělá mediální centrum. Nejnovější verze ke stažení: https://github.com/Kubacul/Sdileno-/raw/main/medialni-centrum/Tatka-tablet.zip

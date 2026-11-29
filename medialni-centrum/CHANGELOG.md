@@ -1,0 +1,27 @@
+# Mediální centrum – přehled změn
+
+## 1.1.0 (2026-11-29)
+
+- Ovládací lišta u pravého okraje nad YouTube, videem a fotkami: Zpět, hlasitost + / −, přepnutí výstupu zvuku.
+- Lišta se po chvíli sama schová do záložky ◀, klepnutím ji vysuneš.
+- Nastavení → Vyhledat aktualizace: zjistí novou verzi, ukáže změny a nainstaluje ji.
+- Soubor 4-AKTUALIZOVAT.cmd pro aktualizaci bez internetu.
+- V Nastavení → O tabletu je vidět verze mediálního centra.
+
+Stáhnout: [Tatka-tablet-1.1.0.zip](verze/Tatka-tablet-1.1.0.zip)
+
+## 1.0.1 (2026-11-29)
+
+- Plovoucí tlačítko ✕ Zpět nad prohlížečem fotek a videem – zavření bez klávesnice.
+
+Stáhnout: [Tatka-tablet-1.0.1.zip](verze/Tatka-tablet-1.0.1.zip)
+
+## 1.0.0 (2026-11-29)
+
+- První verze: dlaždice YouTube, YouTube Music, Karaoke, Hudba z mobilů, Videa, Fotky, Soubory, Internet.
+- Přepínání obrazu (tablet / projektor / duplikovat / rozšířit) a výstupu zvuku, hlasitost.
+- Instalace VLC a prohlížeče fotek (FastStone nebo IrfanView), zjištění informací o tabletu.
+- Automatické spouštění po zapnutí a jeho vypnutí.
+
+Stáhnout: [Tatka-tablet-1.0.0.zip](verze/Tatka-tablet-1.0.0.zip)
+

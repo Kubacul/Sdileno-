@@ -1,0 +1,35 @@
+{
+  "verze": "1.1.0",
+  "datum": "2026-11-29",
+  "soubor": "verze/Tatka-tablet-1.1.0.zip",
+  "historie": [
+    {
+      "verze": "1.1.0",
+      "datum": "2026-11-29",
+      "zmeny": [
+        "Ovládací lišta u pravého okraje nad YouTube, videem a fotkami: Zpět, hlasitost + / −, přepnutí výstupu zvuku.",
+        "Lišta se po chvíli sama schová do záložky ◀, klepnutím ji vysuneš.",
+        "Nastavení → Vyhledat aktualizace: zjistí novou verzi, ukáže změny a nainstaluje ji.",
+        "Soubor 4-AKTUALIZOVAT.cmd pro aktualizaci bez internetu.",
+        "V Nastavení → O tabletu je vidět verze mediálního centra."
+      ]
+    },
+    {
+      "verze": "1.0.1",
+      "datum": "2026-11-29",
+      "zmeny": [
+        "Plovoucí tlačítko ✕ Zpět nad prohlížečem fotek a videem – zavření bez klávesnice."
+      ]
+    },
+    {
+      "verze": "1.0.0",
+      "datum": "2026-11-29",
+      "zmeny": [
+        "První verze: dlaždice YouTube, YouTube Music, Karaoke, Hudba z mobilů, Videa, Fotky, Soubory, Internet.",
+        "Přepínání obrazu (tablet / projektor / duplikovat / rozšířit) a výstupu zvuku, hlasitost.",
+        "Instalace VLC a prohlížeče fotek (FastStone nebo IrfanView), zjištění informací o tabletu.",
+        "Automatické spouštění po zapnutí a jeho vypnutí."
+      ]
+    }
+  ]
+}
