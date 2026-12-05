@@ -326,6 +326,7 @@ html,body{background:#E5E7EB}
 </sc-for>
 </div>
 </sc-for>
+<div style="font-size: 12px; color: #5B6270; padding: 0 4px">ESP čidla v místnostech mají v detailu i nastavení displeje: které alarmy ukazují, pípání, blikání, jas a tlačítko.</div>
 <div style="font-size: 12px; color: #5B6270; padding: 0 4px">Delší historii a porovnání více čidel najdeš i v Home Assistantu v menu Historie.</div>
 </div>
 </sc-if>
@@ -351,6 +352,35 @@ html,body{background:#E5E7EB}
 <div style="background: #F3F4F6; border-radius: 10px; padding: 8px"><div style="font-size: 12px; color: #5B6270">Maximum</div><div style="font-size: 16px; font-weight: 600">{{ cidlo.max }}</div></div>
 </div>
 </div>
+<sc-if value="{{ jeEsp }}" hint-placeholder-val="{{ true }}">
+<div style="background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div><div style="font-size: 16px; font-weight: 600">Nastavení čidla a displeje</div><div style="font-size: 12px; color: #5B6270">V aplikaci HA: Nastavení → Zařízení a služby → ESPHome → {{ cidlo.nazev }} → Konfigurace. Platí hned.</div></div>
+<div style="background: #111318; color: #F5F7FA; border-radius: 10px; padding: 10px 12px; font-family: ui-monospace, Menlo, monospace; font-size: 13px; line-height: 1.5"><div style="font-size: 11px; color: #9AA3AF">displej teď</div><div style="font-weight: 700">{{ espDisplej1 }}</div><div>{{ espDisplej2 }}</div></div>
+<div style="font-size: 13px; font-weight: 600; color: #5B6270; padding-top: 4px">Co čidlo ukazuje a hlásí</div>
+<sc-for list="{{ espVolby }}" as="v" hint-placeholder-count="10">
+<div style="display: flex; align-items: center; gap: 10px; min-height: 44px; border-top: 1px solid #F0F1F3">
+<div style="flex: 1"><div style="font-size: 15px">{{ v.label }}</div><div style="font-size: 12px; color: #5B6270">{{ v.popis }}</div></div>
+<button onClick="{{ v.toggle }}" aria-label="{{ v.aria }}" style="{{ v.trackStyle }}"><span style="{{ v.knobStyle }}"></span></button>
+</div>
+</sc-for>
+<div style="font-size: 13px; font-weight: 600; color: #5B6270; padding-top: 4px">Jas displeje</div>
+<sc-for list="{{ espJas }}" as="j" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 10px; min-height: 44px; border-top: 1px solid #F0F1F3">
+<span style="flex: 1; font-size: 15px">{{ j.label }}</span>
+<button onClick="{{ j.minus }}" aria-label="Méně" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #D5D9E0; background: #FFFFFF; font-size: 20px; cursor: pointer; color: #1C1F24">−</button>
+<span style="min-width: 48px; text-align: center; font-size: 15px; font-weight: 600">{{ j.hodnota }}</span>
+<button onClick="{{ j.plus }}" aria-label="Více" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #D5D9E0; background: #FFFFFF; font-size: 20px; cursor: pointer; color: #1C1F24">+</button>
+</div>
+</sc-for>
+<div style="font-size: 13px; font-weight: 600; color: #5B6270; padding-top: 4px">Dlouhý stisk tlačítka (2–6 s)</div>
+<div style="display: flex; gap: 6px">
+<sc-for list="{{ espStisk }}" as="t" hint-placeholder-count="3">
+<button onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}</button>
+</sc-for>
+</div>
+<div style="font-size: 12px; color: #5B6270">Krátký stisk ztiší právě běžící alarm. Kritické alarmy pípají i v noci, „přilož“ jen 6–22 h, informace nepípají.</div>
+</div>
+</sc-if>
 </div>
 </sc-if>
 
@@ -405,7 +435,7 @@ class Component extends DCLogic {
       kamna: { svetnice: { hori: true, palivo: 'drevo', polena: 3, interval: 1.5, pred: 0.6 }, hlavni: { hori: false, palivo: 'brikety', polena: 2, interval: 2, pred: 0 } },
       panel: { mistnost: 'mamka', rezim: 'udrzovat', cil: 19 },
       minima: { koupelna: 17, mamka: 20, vlada: 19, rytirna: 17, svetnice: 19, hlavni: 19 }, bojlerRezim: 'auto', prijezd: '17:00', naplanovano: false,
-      on: {}, okno: { dohoriva: true }, od: { dohoriva: '06:30' }, do: { dohoriva: '22:30' }, kriticke: {}
+      on: {}, okno: { dohoriva: true }, od: { dohoriva: '06:30' }, do: { dohoriva: '22:30' }, kriticke: {}, esp: {}
     };
   }
   alarms() {
@@ -475,6 +505,12 @@ class Component extends DCLogic {
       const w = (Math.sin(i * 0.55 + cidlo.lo) + 1) / 2 * 0.7 + (Math.sin(i * 0.13) + 1) / 2 * 0.3;
       pts.push(x + ',' + Math.round(128 - w * 116));
     }
+    const espRoom = cidlo.id.indexOf('m_') === 0 ? cidlo.id.slice(2) : null;
+    const espDef = [['a_pretapi', 'Přetápění kotle a čerpadlo', 'kritické, bliká a pípá', true], ['a_zdroj', 'Vypnutý zdroj u kotle', 'kritické', true], ['a_kotel', 'Přilož do kotle', 'kotel dohořívá', false], ['a_kamna', 'Přilož do kamen', 'kamna v místnosti dohořívají', false], ['a_bojler', 'Info: topí bojler a teplá voda', 'jen svítí, nepípá', false], ['a_mraz', 'Mráz', 'kritické', true], ['a_zatopeni', 'Zatopení', 'kritické', true], ['a_limit', 'Místnost pod minimem', 'jen svítí, nepípá', true], ['pipani', 'Pípání', 'bzučák v čidle', true], ['blikani', 'Blikání displeje', 'inverzní blikání u alarmu', true]];
+    const espGet = (k, d) => { const v = s.esp[espRoom + '.' + k]; if (v !== undefined) return v; if (espRoom === 'svetnice' && k.indexOf('a_') === 0) return true; return d; };
+    const espSet = (k, v) => this.setMap('esp', espRoom + '.' + k, v);
+    const espStiskVal = espGet('stisk', espRoom === 'svetnice' ? 'kamna' : espRoom === 'hlavni' ? 'kamna' : 'nic');
+    const espAlarm = leto ? (espGet('a_bojler', false) ? ['Topí bojler', 'elektřina 2 kW'] : null) : !s.prilozeno && espGet('a_kotel', false) ? ['Přilož do kotle', 'výstup 45 °C'] : null;
     const fmtT = (v) => (v < 0 ? '−' + Math.abs(v) : String(v).replace('.', ',')) + ' °C';
     const kamnaDef = [['svetnice', 'Světnice', 22.4], ['hlavni', 'Hlavní pokoj', 19.6]];
     const kamna = kamnaDef.map(([id, nazev, t]) => {
@@ -589,6 +625,12 @@ class Component extends DCLogic {
         label, popis, pick: () => this.setState({ mode: id }),
         style: 'min-height: 56px; text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; cursor: pointer; background: ' + (s.mode === id ? '#EFF6FF' : '#FFFFFF') + '; border: ' + (s.mode === id ? '2px solid #1D4ED8' : '1px solid #D5D9E0') + '; color: #1C1F24'
       })),
+      jeEsp: !!espRoom,
+      espDisplej1: espAlarm ? espAlarm[0] : cidlo.hodnota.replace(' ', '') + '   min ' + String(s.minima[espRoom] || 19).replace('.', ','),
+      espDisplej2: espAlarm ? espAlarm[1] : (leto ? 'Léto / venku 12 °C' : 'Kotel topí / dohoří 23:40'),
+      espVolby: espDef.map(([k, label, popis, d]) => { const on = espGet(k, d); return Object.assign({ label, popis, aria: (on ? 'Vypnout ' : 'Zapnout ') + label, toggle: () => espSet(k, !on) }, this.track(on)); }),
+      espJas: [['jas_den', 'Ve dne', 100, 5], ['jas_noc', 'V noci (22–6)', 5, 0]].map(([k, label, d, lo]) => { const v = espGet(k, d); return { label, hodnota: v + ' %', minus: () => espSet(k, Math.max(lo, v - 5)), plus: () => espSet(k, Math.min(100, v + 5)) }; }),
+      espStisk: [['nic', 'Nic'], ['kotel', 'Přiloženo do kotle'], ['kamna', 'Přiloženo do kamen']].map(([id, label]) => ({ label, style: this.pill(espStiskVal === id) + '; flex: 1; font-size: 13px', pick: () => espSet('stisk', id) })),
       tabs: tabDefs.map(([id, label]) => ({ label, go: go(id), style: 'min-height: 44px; border: none; background: none; cursor: pointer; font-size: 12px; font-weight: ' + (activeTab === id ? '600' : '500') + '; color: ' + (activeTab === id ? '#1D4ED8' : '#5B6270') }))
     };
   }
