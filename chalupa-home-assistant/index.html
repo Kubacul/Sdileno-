@@ -81,7 +81,7 @@ html,body{background:#E5E7EB}
 <a href="#" onClick="{{ goKamna }}" style="text-decoration: none; color: inherit; background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
 <div style="display: flex; align-items: center; gap: 10px">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 21v-6h8v6"/><path d="M12 9c1 1.2 2 2 2 3.2a2 2 0 0 1-4 0c0-1 .6-1.6 1-2"/></svg>
-<div style="flex: 1"><div style="font-weight: 600; font-size: 16px">Kamna</div><div style="font-size: 13px; color: #5B6270">{{ kamnaSouhrn }}</div></div>
+<div style="flex: 1"><div style="font-weight: 600; font-size: 16px">Topení</div><div style="font-size: 13px; color: #5B6270">{{ kamnaSouhrn }}</div></div>
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6270" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
 </div>
 </a>
@@ -179,7 +179,35 @@ html,body{background:#E5E7EB}
 </div>
 </div>
 </sc-for>
-<div style="font-size: 12px; color: #5B6270; padding: 0 4px">Zatím bez měření kamen – připomenutí jde podle času od přiložení. Připraveno na termočlánek na kouřovodu.</div>
+<div style="background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="flex: 1"><div style="font-weight: 600; font-size: 16px">Elektrický panel</div><div style="font-size: 13px; color: #5B6270">Rohnson R-0420 · chytrá zásuvka</div></div>
+<span style="{{ panel.badgeStyle }}">{{ panel.badge }}</span>
+</div>
+<div style="display: flex; align-items: center; gap: 8px">
+<label for="panel-mistnost" style="font-size: 14px; color: #5B6270; flex: 1">Stojí v místnosti</label>
+<select id="panel-mistnost" onChange="{{ panel.setMistnost }}" style="height: 44px; border-radius: 12px; border: 1px solid #D5D9E0; padding: 0 10px; font-size: 15px; font-family: inherit; background: #fff">
+<sc-for list="{{ panel.mistnosti }}" as="o" hint-placeholder-count="6">
+<option value="{{ o.id }}" selected="{{ o.selected }}">{{ o.nazev }}</option>
+</sc-for>
+</select>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ panel.rezimy }}" as="r" hint-placeholder-count="4">
+<button onClick="{{ r.pick }}" style="{{ r.style }}">{{ r.label }}</button>
+</sc-for>
+</div>
+<sc-if value="{{ panel.udrzovat }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #374151">
+<span style="flex: 1">Udržovat</span>
+<button onClick="{{ panel.minus }}" aria-label="Snížit teplotu" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #D5D9E0; background: #fff; cursor: pointer">−</button>
+<span style="font-weight: 600; min-width: 64px; text-align: center">{{ panel.cilLabel }}</span>
+<button onClick="{{ panel.plus }}" aria-label="Zvýšit teplotu" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #D5D9E0; background: #fff; cursor: pointer">+</button>
+</div>
+</sc-if>
+<div style="font-size: 13px; color: #5B6270">{{ panel.info }}</div>
+</div>
+<div style="font-size: 12px; color: #5B6270; padding: 0 4px">Krbová kamna zatím bez měření – připomenutí jde podle času od přiložení. Připraveno na termočlánek na kouřovodu.</div>
 </div>
 </sc-if>
 
@@ -375,6 +403,7 @@ class Component extends DCLogic {
       palivo: 'uhli', mnozstvi: 2, prilozeno: false,
       cidlo: 'venku', rozsah: '24h',
       kamna: { svetnice: { hori: true, palivo: 'drevo', polena: 3, interval: 1.5, pred: 0.6 }, hlavni: { hori: false, palivo: 'brikety', polena: 2, interval: 2, pred: 0 } },
+      panel: { mistnost: 'mamka', rezim: 'udrzovat', cil: 19 },
       minima: { koupelna: 17, mamka: 20, vlada: 19, rytirna: 17, svetnice: 19, hlavni: 19 }, bojlerRezim: 'auto', prijezd: '17:00', naplanovano: false,
       on: {}, okno: { dohoriva: true }, od: { dohoriva: '06:30' }, do: { dohoriva: '22:30' }, kriticke: {}
     };
@@ -467,13 +496,29 @@ class Component extends DCLogic {
         intMinus: () => upd({ interval: Math.max(0.5, k.interval - 0.25) }), intPlus: () => upd({ interval: Math.min(6, k.interval + 0.25) })
       };
     });
+    const panelRooms = [['koupelna', 'Koupelna', 20.5], ['mamka', 'Mamka', 19.4], ['vlada', 'Vláďa', 21], ['rytirna', 'Rytírna', 17.8], ['svetnice', 'Světnice', 22.4], ['hlavni', 'Hlavní pokoj', 19.6]];
+    const pr = panelRooms.find((r) => r[0] === s.panel.mistnost);
+    const panelOn = s.panel.rezim === 'zap' || (s.panel.rezim === 'udrzovat' && pr[2] < s.panel.cil) || (s.panel.rezim === 'prijezd' && s.naplanovano);
+    const updP = (patch) => this.setState({ panel: Object.assign({}, s.panel, patch) });
+    const panel = {
+      badge: panelOn ? 'topí 2 kW' : s.panel.rezim === 'vyp' ? 'vypnuto' : 'čeká',
+      badgeStyle: 'font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 10px; background: ' + (panelOn ? '#FEE2E2; color: #991B1B' : '#F3F4F6; color: #5B6270'),
+      mistnosti: panelRooms.map(([id, nazev]) => ({ id, nazev, selected: id === s.panel.mistnost })),
+      setMistnost: (e) => updP({ mistnost: e.target.value }),
+      rezimy: [['vyp', 'Vypnuto'], ['zap', 'Zapnuto'], ['udrzovat', 'Udržovat'], ['prijezd', 'S příjezdem']].map(([id, label]) => ({ label, style: this.pill(s.panel.rezim === id, '#B91C1C'), pick: () => updP({ rezim: id }) })),
+      udrzovat: s.panel.rezim === 'udrzovat',
+      cilLabel: fmtT(s.panel.cil),
+      minus: () => updP({ cil: Math.max(5, s.panel.cil - 0.5) }), plus: () => updP({ cil: Math.min(21, s.panel.cil + 0.5) }),
+      info: { vyp: 'Zásuvka je vypnutá.', zap: 'Topí podle termostatu panelu (po zapnutí vždy 21 °C). Po 8 h se pro jistotu vypne.', udrzovat: 'Home Assistant zapíná zásuvku podle čidla v místnosti ' + pr[1] + ' (teď ' + fmtT(pr[2]) + '). Maximum 21 °C – víc jen ručně na panelu.', prijezd: s.naplanovano ? 'Zapne se 3 h před příjezdem v ' + s.prijezd + ' (nastavený u bojleru).' : 'Zapne se 3 h před příjezdem – čas nastavíš u bojleru.' }[s.panel.rezim]
+    };
     const mistDef = [['koupelna', 'Koupelna', 20.5, 'kotel', 'tobě'], ['mamka', 'Mamka', 19.4, 'kotel', 'mamce a tobě'], ['vlada', 'Vláďa', 21, 'kotel', 'Vláďovi'], ['rytirna', 'Rytírna', 17.8, 'kotel', 'tobě'], ['svetnice', 'Světnice', 22.4, 'kamna', 'tobě'], ['hlavni', 'Hlavní pokoj', 19.6, 'kamna', 'tobě']];
     const kamnaStav = { svetnice: s.kamna.svetnice, hlavni: s.kamna.hlavni };
     const mistnosti = mistDef.map(([id, nazev, t, top, komu]) => {
       const min = s.minima[id];
       const pod = t < min;
       const kk = kamnaStav[id];
-      const stoupa = !leto && ((top === 'kamna' && kk && kk.hori && kk.pred < 1) || (top === 'kotel' && s.prilozeno));
+      const panelTu = panelOn && s.panel.mistnost === id;
+      const stoupa = panelTu || (!leto && ((top === 'kamna' && kk && kk.hori && kk.pred < 1) || (top === 'kotel' && s.prilozeno)));
       const setMin = (v) => { const m = Object.assign({}, s.minima); m[id] = v; this.setState({ minima: m }); };
       return {
         nazev, teplotaLabel: fmtT(t), minLabel: fmtT(min),
@@ -481,11 +526,11 @@ class Component extends DCLogic {
         teplotaStyle: 'font-size: 20px; font-weight: 600; color: ' + (pod ? '#B91C1C' : '#1C1F24'),
         minus: () => setMin(Math.max(10, min - 0.5)), plus: () => setMin(Math.min(26, min + 0.5)),
         teplotaLabel: fmtT(t) + (stoupa ? ' ↑' : ''),
-        info: stoupa ? 'Přiloženo – teplota bude stoupat, alarm na hodinu ztichne · upozornění ' + komu : (pod ? 'Pod limitem – ' : '') + 'topí ' + (top === 'kotel' ? 'kotel' : 'kamna') + ' · upozornění ' + komu + (pod ? '' : ' · pod limit kolem ' + (top === 'kotel' ? '4:20' : '2:50'))
+        info: panelTu ? 'Topí elektrický panel – teplota bude stoupat · upozornění ' + komu : stoupa ? 'Přiloženo – teplota bude stoupat, alarm na hodinu ztichne · upozornění ' + komu : (pod ? 'Pod limitem – ' : '') + 'topí ' + (top === 'kotel' ? 'kotel' : 'kamna') + ' · upozornění ' + komu + (pod ? '' : ' · pod limit kolem ' + (top === 'kotel' ? '4:20' : '2:50'))
       };
     });
-    const titles = { prehled: 'Chalupa', kotel: 'Kotel', bojler: 'Bojler', alarmy: 'Alarmy', detail: sel.name, nastaveni: 'Nastavení', cidla: 'Čidla', cidlo: cidlo.nazev, kamna: 'Kamna', mistnosti: 'Místnosti' };
-    const subs = { prehled: 'Dakon DOR F 12 · OKC 100', kotel: 'Dakon DOR F 12', bojler: 'Dražice OKC 100', alarmy: 'Klepni pro detail a čas', detail: 'Nastavení alarmu', nastaveni: 'Režim, limity, tichý režim', cidla: 'Všechna čidla a jejich historie', cidlo: cidlo.skupina, kamna: 'Světnice a hlavní pokoj', mistnosti: 'Každý si nastaví své minimum' };
+    const titles = { prehled: 'Chalupa', kotel: 'Kotel', bojler: 'Bojler', alarmy: 'Alarmy', detail: sel.name, nastaveni: 'Nastavení', cidla: 'Čidla', cidlo: cidlo.nazev, kamna: 'Topení', mistnosti: 'Místnosti' };
+    const subs = { prehled: 'Dakon DOR F 12 · OKC 100', kotel: 'Dakon DOR F 12', bojler: 'Dražice OKC 100', alarmy: 'Klepni pro detail a čas', detail: 'Nastavení alarmu', nastaveni: 'Režim, limity, tichý režim', cidla: 'Všechna čidla a jejich historie', cidlo: cidlo.skupina, kamna: 'Krbová kamna a elektrický panel', mistnosti: 'Každý si nastaví své minimum' };
     const modeLabels = { sezona: 'Topná sezóna', leto: 'Léto', pryc: 'Nikdo doma' };
     const modeColors = { sezona: ['#FFEDD5', '#7C2D12'], leto: ['#FEF3C7', '#78350F'], pryc: ['#E0E7FF', '#1E3A8A'] };
     const kg = s.mnozstvi;
@@ -495,7 +540,7 @@ class Component extends DCLogic {
     const bojlerStav = leto ? (bojlerVyp ? 'Vypnutý' : 'Hřeje elektřina, kotel stojí') : bojlerVyp ? 'Elektřina vypnutá' + (pryc ? ' – nikdo doma' : '') : hrejeKotel ? 'Hřeje kotel, elektřina čeká' : 'Hřeje elektřina';
     const rez = [['auto', 'Auto'], ['zap', 'Vždy'], ['vyp', 'Vypnuto']];
     const rezPopis = { auto: 'Když topí kotel, elektřina se vypne. Když kotel vystydne a voda je pod 45 °C, zapne se.', zap: 'Elektřina hřeje podle termostatu bojleru, nezávisle na kotli.', vyp: 'Elektrický ohřev je vypnutý. Hřeje jen kotel.' };
-    const tabDefs = [['prehled', 'Přehled'], ['kotel', 'Kotel'], ['kamna', 'Kamna'], ['bojler', 'Bojler'], ['cidla', 'Čidla'], ['alarmy', 'Alarmy']];
+    const tabDefs = [['prehled', 'Přehled'], ['kotel', 'Kotel'], ['kamna', 'Topení'], ['bojler', 'Bojler'], ['cidla', 'Čidla'], ['alarmy', 'Alarmy']];
     const activeTab = s.screen === 'detail' ? 'alarmy' : s.screen === 'cidlo' ? 'cidla' : s.screen === 'mistnosti' ? 'prehled' : s.screen;
     return {
       title: titles[s.screen], subtitle: subs[s.screen],
@@ -504,8 +549,8 @@ class Component extends DCLogic {
       showBack: s.screen === 'detail' || s.screen === 'cidlo' || s.screen === 'mistnosti', goBack: () => this.setState({ screen: s.back }),
       isPrehled: s.screen === 'prehled', isKotel: s.screen === 'kotel', isBojler: s.screen === 'bojler',
       isAlarmy: s.screen === 'alarmy', isDetail: s.screen === 'detail', isNastaveni: s.screen === 'nastaveni', isCidla: s.screen === 'cidla', isKamna: s.screen === 'kamna', isMistnosti: s.screen === 'mistnosti',
-      kamna, mistnosti,
-      kamnaSouhrn: leto ? 'Léto – mimo provoz' : kamna.map((k) => k.nazev + ': ' + k.badge).join(' · '),
+      kamna, mistnosti, panel,
+      kamnaSouhrn: (leto ? 'Kamna mimo provoz' : kamna.map((k) => k.nazev + ': ' + k.badge).join(' · ')) + ' · panel: ' + panel.badge,
       goKamna: (e) => { if (e) e.preventDefault(); this.setState({ screen: 'kamna' }); },
       goMistnosti: (e) => { if (e) e.preventDefault(); this.setState({ screen: 'mistnosti', back: 'prehled' }); }, isCidlo: s.screen === 'cidlo',
       goNastaveni: () => this.setState({ screen: 'nastaveni' }),
