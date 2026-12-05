@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chalupa – Home Assistant (ukázka se simulovanými daty)</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#1D4ED8}a:hover{color:#1E3A8A}
+button{font-family:inherit}
+input[type=time]{font-family:inherit;font-size:15px;padding:8px 10px;border:1px solid #D5D9E0;border-radius:10px;background:#fff;color:#1C1F24}
+</style>
+
+<style>
+html,body{background:#E5E7EB}
+.wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 0;box-sizing:border-box;font-family:Inter,system-ui,sans-serif}
+.note{font-size:13px;color:#374151;max-width:390px;padding:0 12px;text-align:center}
+@media (max-width:420px){.wrap{padding:0} .note{display:none} #app > div{width:100vw !important;height:100vh !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="note">Ukázka ovládání Home Assistantu pro chalupu – kotel, krbová kamna, bojler a místnosti. Všechna data jsou simulovaná.</div>
+<div id="app" style="border-radius:24px;overflow:hidden;box-shadow:0 0 0 1px #D1D5DB"></div>
+</div>
+<template id="tpl">
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F3F4F6; font-family: Inter, system-ui, sans-serif; color: #1C1F24; display: flex; flex-direction: column">
+
+<div style="padding: 18px 18px 10px; display: flex; align-items: center; gap: 10px; background: #FFFFFF; border-bottom: 1px solid #E5E7EB">
+<sc-if value="{{ showBack }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ goBack }}" aria-label="Zpět" style="width: 44px; height: 44px; border: none; background: #F3F4F6; border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1C1F24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+</button>
+</sc-if>
+<div style="flex: 1">
+<div style="font-size: 20px; font-weight: 600">{{ title }}</div>
+<div style="font-size: 13px; color: #5B6270">{{ subtitle }}</div>
+</div>
+<span style="{{ modeBadgeStyle }}">{{ modeLabel }}</span>
+<button onClick="{{ goNastaveni }}" aria-label="Nastavení" style="width: 44px; height: 44px; border: none; background: #F3F4F6; border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1C1F24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+</button>
+</div>
+
+<div data-scroll style="flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+
+<sc-if value="{{ isPrehled }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<sc-if value="{{ isLeto }}" hint-placeholder-val="{{ false }}">
+<div style="background: #FEF3C7; color: #78350F; border-radius: 14px; padding: 12px 14px; font-size: 14px">Letní režim: kotel a jeho alarmy jsou pozastavené. Mráz, zatopení a kbelík hlídám dál.</div>
+</sc-if>
+<sc-if value="{{ isPryc }}" hint-placeholder-val="{{ false }}">
+<div style="background: #E0E7FF; color: #1E3A8A; border-radius: 14px; padding: 12px 14px; font-size: 14px">Nikdo na chalupě: bojler je vypnutý, hlídám mráz, zatopení a výpadky.</div>
+</sc-if>
+<a href="#" onClick="{{ goKotel }}" style="text-decoration: none; color: inherit; background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z"/></svg>
+<div style="flex: 1"><div style="font-weight: 600; font-size: 16px">Kotel</div><div style="font-size: 13px; color: #5B6270">{{ kotelStav }}</div></div>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6270" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<div style="background: #F3F4F6; border-radius: 10px; padding: 8px"><div style="font-size: 12px; color: #5B6270">Výstup</div><div style="font-size: 18px; font-weight: 600">{{ tVystup }}</div></div>
+<div style="background: #F3F4F6; border-radius: 10px; padding: 8px"><div style="font-size: 12px; color: #5B6270">Zpátečka</div><div style="font-size: 18px; font-weight: 600">{{ tZpatecka }}</div></div>
+<div style="background: #F3F4F6; border-radius: 10px; padding: 8px"><div style="font-size: 12px; color: #5B6270">Dohoří</div><div style="font-size: 18px; font-weight: 600">{{ dohori }}</div></div>
+</div>
+</a>
+<a href="#" onClick="{{ goBojler }}" style="text-decoration: none; color: inherit; background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg>
+<div style="flex: 1"><div style="font-weight: 600; font-size: 16px">Bojler</div><div style="font-size: 13px; color: #5B6270">{{ bojlerStav }}</div></div>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6270" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<div style="background: #F3F4F6; border-radius: 10px; padding: 8px"><div style="font-size: 12px; color: #5B6270">Voda</div><div style="font-size: 18px; font-weight: 600">52 °C</div></div>
+<div style="background: #F3F4F6; border-radius: 10px; padding: 8px"><div style="font-size: 12px; color: #5B6270">Příkon</div><div style="font-size: 18px; font-weight: 600">{{ prikon }}</div></div>
+<div style="background: #F3F4F6; border-radius: 10px; padding: 8px"><div style="font-size: 12px; color: #5B6270">Kbelík</div><div style="font-size: 18px; font-weight: 600">OK</div></div>
+</div>
+</a>
+<a href="#" onClick="{{ goKamna }}" style="text-decoration: none; color: inherit; background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 21v-6h8v6"/><path d="M12 9c1 1.2 2 2 2 3.2a2 2 0 0 1-4 0c0-1 .6-1.6 1-2"/></svg>
+<div style="flex: 1"><div style="font-weight: 600; font-size: 16px">Kamna</div><div style="font-size: 13px; color: #5B6270">{{ kamnaSouhrn }}</div></div>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6270" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+</a>
+<a href="#" onClick="{{ goMistnosti }}" style="text-decoration: none; color: inherit; background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center"><div style="flex: 1; font-weight: 600; font-size: 16px">Místnosti</div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6270" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; font-size: 14px">
+<sc-for list="{{ mistnosti }}" as="m" hint-placeholder-count="6">
+<div style="{{ m.boxStyle }}"><span style="color: #5B6270">{{ m.nazev }}</span><span style="font-weight: 600">{{ m.teplotaLabel }}</span></div>
+</sc-for>
+<div style="display: flex; justify-content: space-between; background: #F3F4F6; border-radius: 10px; padding: 10px"><span style="color: #5B6270">Venku</span><span style="font-weight: 600">−3 °C</span></div>
+</div>
+</a>
+<a href="#" onClick="{{ goAlarmy }}" style="text-decoration: none; color: inherit; background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; align-items: center; gap: 10px">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1C1F24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
+<div style="flex: 1"><div style="font-weight: 600; font-size: 16px">Alarmy</div><div style="font-size: 13px; color: #5B6270">{{ alarmSouhrn }}</div></div>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6270" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+</a>
+</div>
+</sc-if>
+
+<sc-if value="{{ isKotel }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="background: #FFFFFF; border-radius: 16px; padding: 14px">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<div style="background: #FFF7ED; border-radius: 10px; padding: 10px"><div style="font-size: 12px; color: #7C2D12">Výstup</div><div style="font-size: 22px; font-weight: 600; color: #7C2D12">{{ tVystup }}</div></div>
+<div style="background: #F3F4F6; border-radius: 10px; padding: 10px"><div style="font-size: 12px; color: #5B6270">Zpátečka do kotle</div><div style="font-size: 22px; font-weight: 600">{{ tZpatecka }}</div></div>
+<div style="background: #F3F4F6; border-radius: 10px; padding: 10px"><div style="font-size: 12px; color: #5B6270">Z radiátorů</div><div style="font-size: 22px; font-weight: 600">41 °C</div></div>
+<div style="background: #F3F4F6; border-radius: 10px; padding: 10px"><div style="font-size: 12px; color: #5B6270">Čerpadlo</div><div style="font-size: 22px; font-weight: 600">{{ cerpadlo }}</div></div>
+</div>
+</div>
+<sc-if value="{{ kotelAktivni }}" hint-placeholder-val="{{ true }}">
+<div style="background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-weight: 600; font-size: 16px">Přiložit</div>
+<div style="display: flex; gap: 8px">
+<sc-for list="{{ paliva }}" as="p" hint-placeholder-count="3">
+<button onClick="{{ p.pick }}" style="{{ p.style }}">{{ p.label }}</button>
+</sc-for>
+</div>
+<div style="display: flex; align-items: center; gap: 10px">
+<button onClick="{{ minus }}" aria-label="Méně" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #D5D9E0; background: #fff; font-size: 20px; cursor: pointer">−</button>
+<div style="flex: 1; text-align: center; font-size: 18px; font-weight: 600">{{ mnozstviLabel }}</div>
+<button onClick="{{ plus }}" aria-label="Více" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #D5D9E0; background: #fff; font-size: 20px; cursor: pointer">+</button>
+</div>
+<button onClick="{{ priloz }}" style="height: 48px; border: none; border-radius: 12px; background: #C2410C; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer">Přiloženo</button>
+<div style="font-size: 13px; color: #5B6270">{{ prilozeniInfo }}</div>
+</div>
+<div style="background: #FFFFFF; border-radius: 16px; padding: 14px">
+<div style="font-weight: 600; font-size: 16px; margin-bottom: 6px">Předpověď</div>
+<div style="font-size: 14px; color: #374151">Dohoří kolem {{ dohori }} · venku −3 °C · 2,6 h na kbelík (učí se z posledních hoření)</div>
+<div style="font-size: 14px; color: #7C2D12; margin-top: 6px">Kotel dohoří před 6:00, doporučuji budík na 3:10.</div>
+</div>
+<div style="background: #FFFFFF; border-radius: 16px; padding: 14px">
+<div style="font-weight: 600; font-size: 16px; margin-bottom: 8px">Teploty 24 h</div>
+<svg width="100%" viewBox="0 0 330 110" role="img" aria-label="Graf teploty výstupu a zpátečky za 24 hodin"><line x1="0" y1="100" x2="330" y2="100" stroke="#E5E7EB"/><polyline fill="none" stroke="#C2410C" stroke-width="2.5" points="0,95 30,50 60,30 90,28 120,34 150,30 180,38 210,55 240,72 270,85 300,48 330,30"/><polyline fill="none" stroke="#1D4ED8" stroke-width="2.5" points="0,98 30,70 60,58 90,56 120,60 150,58 180,62 210,70 240,80 270,88 300,70 330,58"/></svg>
+<div style="display: flex; gap: 14px; font-size: 12px; color: #5B6270"><span style="color: #9A3412">— výstup</span><span style="color: #1E40AF">— zpátečka</span></div>
+</div>
+</sc-if>
+<sc-if value="{{ isLeto }}" hint-placeholder-val="{{ false }}">
+<div style="background: #FEF3C7; color: #78350F; border-radius: 14px; padding: 12px 14px; font-size: 14px">Letní režim: přikládání, předpověď a alarmy kotle jsou vypnuté. Zapneš je v Nastavení.</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isKamna }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{ kamna }}" as="k" hint-placeholder-count="2">
+<div style="background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="flex: 1"><div style="font-weight: 600; font-size: 16px">{{ k.nazev }}</div><div style="font-size: 13px; color: #5B6270">{{ k.stav }}</div></div>
+<span style="{{ k.badgeStyle }}">{{ k.badge }}</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<div style="background: #FEF3C7; border-radius: 10px; padding: 8px"><div style="font-size: 12px; color: #78350F">V místnosti</div><div style="font-size: 20px; font-weight: 600; color: #78350F">{{ k.teplota }}</div><div style="font-size: 12px; color: #78350F">{{ k.trend }}</div></div>
+<div style="background: #F3F4F6; border-radius: 10px; padding: 8px"><div style="font-size: 12px; color: #5B6270">Připomenu</div><div style="font-size: 20px; font-weight: 600">{{ k.pripomenu }}</div></div>
+</div>
+<div style="display: flex; gap: 8px">
+<sc-for list="{{ k.paliva }}" as="p" hint-placeholder-count="2">
+<button onClick="{{ p.pick }}" style="{{ p.style }}">{{ p.label }}</button>
+</sc-for>
+</div>
+<div style="display: flex; align-items: center; gap: 10px">
+<button onClick="{{ k.minus }}" aria-label="Méně polen" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #D5D9E0; background: #fff; font-size: 20px; cursor: pointer">−</button>
+<div style="flex: 1; text-align: center; font-size: 17px; font-weight: 600">{{ k.polenaLabel }}</div>
+<button onClick="{{ k.plus }}" aria-label="Více polen" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #D5D9E0; background: #fff; font-size: 20px; cursor: pointer">+</button>
+</div>
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 8px">
+<button onClick="{{ k.priloz }}" style="height: 48px; border: none; border-radius: 12px; background: #B45309; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer">Přiloženo</button>
+<button onClick="{{ k.dohorelo }}" style="height: 48px; border: 1px solid #D5D9E0; border-radius: 12px; background: #FFFFFF; color: #1C1F24; font-size: 15px; font-weight: 600; cursor: pointer">Dohořelo</button>
+</div>
+<div style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #374151">
+<span style="flex: 1">Připomenout po</span>
+<button onClick="{{ k.intMinus }}" aria-label="Kratší interval" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #D5D9E0; background: #fff; cursor: pointer">−</button>
+<span style="font-weight: 600; min-width: 56px; text-align: center">{{ k.intervalLabel }}</span>
+<button onClick="{{ k.intPlus }}" aria-label="Delší interval" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #D5D9E0; background: #fff; cursor: pointer">+</button>
+</div>
+</div>
+</sc-for>
+<div style="font-size: 12px; color: #5B6270; padding: 0 4px">Zatím bez měření kamen – připomenutí jde podle času od přiložení. Připraveno na termočlánek na kouřovodu.</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isMistnosti }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{ mistnosti }}" as="m" hint-placeholder-count="6">
+<div style="background: #FFFFFF; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: baseline; gap: 8px">
+<div style="flex: 1; font-size: 16px; font-weight: 600">{{ m.nazev }}</div>
+<div style="{{ m.teplotaStyle }}">{{ m.teplotaLabel }}</div>
+</div>
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="flex: 1; font-size: 14px; color: #374151">Minimum</span>
+<button onClick="{{ m.minus }}" aria-label="Snížit minimum" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #D5D9E0; background: #fff; cursor: pointer">−</button>
+<span style="font-weight: 600; min-width: 64px; text-align: center">{{ m.minLabel }}</span>
+<button onClick="{{ m.plus }}" aria-label="Zvýšit minimum" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #D5D9E0; background: #fff; cursor: pointer">+</button>
+</div>
+<div style="font-size: 12px; color: #5B6270">{{ m.info }}</div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ isBojler }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="background: #FFFFFF; border-radius: 16px; padding: 14px">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<div style="background: #EFF6FF; border-radius: 10px; padding: 10px"><div style="font-size: 12px; color: #1E3A8A">Voda v bojleru</div><div style="font-size: 22px; font-weight: 600; color: #1E3A8A">52 °C</div></div>
+<div style="background: #F3F4F6; border-radius: 10px; padding: 10px"><div style="font-size: 12px; color: #5B6270">Elektřina</div><div style="font-size: 22px; font-weight: 600">{{ prikon }}</div></div>
+<div style="background: #F3F4F6; border-radius: 10px; padding: 10px"><div style="font-size: 12px; color: #5B6270">Výměník přívod</div><div style="font-size: 22px; font-weight: 600">{{ vymPrivod }}</div></div>
+<div style="background: #F3F4F6; border-radius: 10px; padding: 10px"><div style="font-size: 12px; color: #5B6270">Výměník zpět</div><div style="font-size: 22px; font-weight: 600">{{ vymZpet }}</div></div>
+</div>
+<div style="font-size: 14px; color: #374151; margin-top: 10px">{{ bojlerStav }}</div>
+</div>
+<div style="background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-weight: 600; font-size: 16px">Elektrický ohřev</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ bojlerRezimy }}" as="r" hint-placeholder-count="3">
+<button onClick="{{ r.pick }}" style="{{ r.style }}">{{ r.label }}</button>
+</sc-for>
+</div>
+<div style="font-size: 13px; color: #5B6270">{{ rezimPopis }}</div>
+</div>
+<div style="background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-weight: 600; font-size: 16px">Příjezd na chalupu</div>
+<div style="font-size: 14px; color: #374151">Zapne bojler 3 hodiny předem.</div>
+<div style="display: flex; gap: 8px; align-items: center">
+<label for="prijezd" style="font-size: 14px; color: #5B6270">Přijedu v</label>
+<input id="prijezd" type="time" value="{{ prijezd }}" onChange="{{ setPrijezd }}">
+</div>
+<button onClick="{{ naplanuj }}" style="height: 44px; border: 1px solid #1D4ED8; border-radius: 12px; background: #fff; color: #1D4ED8; font-size: 15px; font-weight: 600; cursor: pointer">{{ naplanLabel }}</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isAlarmy }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{ alarmList }}" as="a" hint-placeholder-count="6">
+<div style="background: #FFFFFF; border-radius: 14px; padding: 12px 12px 12px 14px; display: flex; align-items: center; gap: 10px">
+<a href="#" onClick="{{ a.open }}" style="flex: 1; text-decoration: none; color: inherit; min-height: 44px; display: flex; flex-direction: column; justify-content: center">
+<div style="font-size: 15px; font-weight: 600">{{ a.name }}</div>
+<div style="font-size: 12px; color: #5B6270">{{ a.meta }}</div>
+</a>
+<button onClick="{{ a.toggle }}" aria-label="{{ a.ariaToggle }}" style="{{ a.trackStyle }}"><span style="{{ a.knobStyle }}"></span></button>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ isDetail }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; align-items: center; gap: 10px">
+<div style="flex: 1"><div style="font-size: 16px; font-weight: 600">Zapnuto</div><div style="font-size: 13px; color: #5B6270">{{ sel.desc }}</div></div>
+<button onClick="{{ sel.toggle }}" aria-label="{{ sel.ariaToggle }}" style="{{ sel.trackStyle }}"><span style="{{ sel.knobStyle }}"></span></button>
+</div>
+<div style="background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 16px; font-weight: 600">Kdy upozorňovat</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+<button onClick="{{ setKdykoli }}" style="{{ kdykoliStyle }}">Kdykoli</button>
+<button onClick="{{ setOkno }}" style="{{ oknoStyle }}">Jen v čase</button>
+</div>
+<sc-if value="{{ selOkno }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 8px; align-items: center">
+<label for="od" style="font-size: 14px; color: #5B6270">od</label>
+<input id="od" type="time" value="{{ sel.od }}" onChange="{{ setOd }}">
+<label for="do" style="font-size: 14px; color: #5B6270">do</label>
+<input id="do" type="time" value="{{ sel.do }}" onChange="{{ setDo }}">
+</div>
+</sc-if>
+</div>
+<div style="background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 16px; font-weight: 600">Jak upozornit</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+<button onClick="{{ setBezne }}" style="{{ bezneStyle }}">Notifikace</button>
+<button onClick="{{ setKriticke }}" style="{{ kritickeStyle }}">Hlasitý alarm</button>
+</div>
+<div style="font-size: 13px; color: #5B6270">Hlasitý alarm zvoní i v tichém režimu telefonu.</div>
+</div>
+<sc-if value="{{ selSezona }}" hint-placeholder-val="{{ false }}">
+<div style="background: #FEF3C7; color: #78350F; border-radius: 14px; padding: 12px 14px; font-size: 13px">Patří ke kotli: v letním režimu se pozastaví sám.</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isCidla }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{ skupiny }}" as="g" hint-placeholder-count="3">
+<div style="background: #FFFFFF; border-radius: 16px; padding: 8px 14px">
+<div style="font-size: 13px; font-weight: 600; color: #5B6270; padding: 6px 0">{{ g.nazev }}</div>
+<sc-for list="{{ g.cidla }}" as="c" hint-placeholder-count="4">
+<a href="#" onClick="{{ c.open }}" style="text-decoration: none; color: inherit; min-height: 44px; display: flex; align-items: center; gap: 10px; border-top: 1px solid #F0F1F3">
+<span style="flex: 1; font-size: 15px">{{ c.nazev }}</span>
+<span style="font-size: 12px; color: #5B6270">{{ c.zdroj }}</span>
+<span style="font-size: 15px; font-weight: 600; min-width: 56px; text-align: right">{{ c.hodnota }}</span>
+</a>
+</sc-for>
+</div>
+</sc-for>
+<div style="font-size: 12px; color: #5B6270; padding: 0 4px">Delší historii a porovnání více čidel najdeš i v Home Assistantu v menu Historie.</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isCidlo }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="background: #FFFFFF; border-radius: 16px; padding: 14px">
+<div style="font-size: 13px; color: #5B6270">Teď</div>
+<div style="font-size: 32px; font-weight: 600">{{ cidlo.hodnota }}</div>
+<div style="font-size: 13px; color: #5B6270">{{ cidlo.zdroj }} · aktualizováno před 1 min</div>
+</div>
+<div style="background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ rozsahy }}" as="r" hint-placeholder-count="4">
+<button onClick="{{ r.pick }}" style="{{ r.style }}">{{ r.label }}</button>
+</sc-for>
+</div>
+<svg width="100%" viewBox="0 0 330 140" role="img" aria-label="Graf historie čidla"><line x1="0" y1="130" x2="330" y2="130" stroke="#E5E7EB"/><line x1="0" y1="70" x2="330" y2="70" stroke="#F0F1F3"/><line x1="0" y1="10" x2="330" y2="10" stroke="#F0F1F3"/><polyline fill="none" stroke="{{ cidlo.barva }}" stroke-width="2.5" points="{{ graf }}"/></svg>
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: #5B6270"><span>{{ rozsahOd }}</span><span>teď</span></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<div style="background: #F3F4F6; border-radius: 10px; padding: 8px"><div style="font-size: 12px; color: #5B6270">Minimum</div><div style="font-size: 16px; font-weight: 600">{{ cidlo.min }}</div></div>
+<div style="background: #F3F4F6; border-radius: 10px; padding: 8px"><div style="font-size: 12px; color: #5B6270">Průměr</div><div style="font-size: 16px; font-weight: 600">{{ cidlo.avg }}</div></div>
+<div style="background: #F3F4F6; border-radius: 10px; padding: 8px"><div style="font-size: 12px; color: #5B6270">Maximum</div><div style="font-size: 16px; font-weight: 600">{{ cidlo.max }}</div></div>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isNastaveni }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 16px; font-weight: 600">Režim chalupy</div>
+<sc-for list="{{ rezimy }}" as="r" hint-placeholder-count="3">
+<button onClick="{{ r.pick }}" style="{{ r.style }}"><span style="font-size: 15px; font-weight: 600">{{ r.label }}</span><span style="font-size: 13px; color: #5B6270">{{ r.popis }}</span></button>
+</sc-for>
+</div>
+<div style="background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+<div style="font-size: 16px; font-weight: 600">Limity</div>
+<div style="display: flex; justify-content: space-between"><span style="color: #5B6270">Přetápění</span><span style="font-weight: 600">90 °C</span></div>
+<div style="display: flex; justify-content: space-between"><span style="color: #5B6270">Dohořívá</span><span style="font-weight: 600">50 °C</span></div>
+<div style="display: flex; justify-content: space-between"><span style="color: #5B6270">Vyhaslý</span><span style="font-weight: 600">38 °C</span></div>
+<div style="display: flex; justify-content: space-between"><span style="color: #5B6270">Budík doporučit pod</span><span style="font-weight: 600">−2 °C</span></div>
+<div style="display: flex; justify-content: space-between"><span style="color: #5B6270">Elektřina do bojleru pod</span><span style="font-weight: 600">45 °C</span></div>
+<div style="display: flex; justify-content: space-between"><span style="color: #5B6270">Mráz</span><span style="font-weight: 600">5 °C</span></div>
+</div>
+<div style="background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+<div style="font-size: 16px; font-weight: 600">Tichý režim</div>
+<div style="color: #374151">Běžné notifikace 22:30–6:30 neposílat. Hlasité alarmy chodí vždy.</div>
+</div>
+</div>
+</sc-if>
+
+</div>
+
+<nav style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); background: #FFFFFF; border-top: 1px solid #E5E7EB; padding: 6px 6px 14px">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5">
+<button onClick="{{ t.go }}" style="{{ t.style }}">{{ t.label }}</button>
+</sc-for>
+</nav>
+</div>
+</template>
+<script>
+
+class DCLogic {
+  constructor(props) { this.props = props || {}; this.state = {}; }
+  setState(patch) { Object.assign(this.state, typeof patch === 'function' ? patch(this.state) : patch); scheduleRender(); }
+  forceUpdate() { scheduleRender(); }
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      screen: 'prehled', back: 'alarmy', sel: 'dohoriva', mode: 'sezona',
+      palivo: 'uhli', mnozstvi: 2, prilozeno: false,
+      cidlo: 'venku', rozsah: '24h',
+      kamna: { svetnice: { hori: true, palivo: 'drevo', polena: 3, interval: 1.5, pred: 0.6 }, hlavni: { hori: false, palivo: 'brikety', polena: 2, interval: 2, pred: 0 } },
+      minima: { koupelna: 17, mamka: 20, vlada: 19, rytirna: 17, svetnice: 19, hlavni: 19 }, bojlerRezim: 'auto', prijezd: '17:00', naplanovano: false,
+      on: {}, okno: { dohoriva: true }, od: { dohoriva: '06:30' }, do: { dohoriva: '22:30' }, kriticke: {}
+    };
+  }
+  alarms() {
+    return [
+      { id: 'pretapi', name: 'Kotel přetápí', desc: 'Výstup nad 90 °C', sezona: true, krit: true },
+      { id: 'zdroj', name: 'Vypnutý zdroj (UPS)', desc: 'Kotel je teplý a Shelly u kotle nehlásí', sezona: true, krit: true },
+      { id: 'cerpadlo', name: 'Čerpadlo neběží', desc: 'Kotel nad 75 °C a čerpadlo bez příkonu', sezona: true, krit: true },
+      { id: 'dohoriva', name: 'Kotel dohořívá', desc: 'Výstup pod 50 °C, je čas přiložit', sezona: true },
+      { id: 'vyhasl', name: 'Kotel vyhasl', desc: 'Doba hoření a hodiny na kbelík', sezona: true },
+      { id: 'zapis', name: 'Zapiš přiložení', desc: 'Kotel se rozpaluje bez záznamu', sezona: true },
+      { id: 'predpoved', name: 'Večerní předpověď', desc: 'Ve 21:30, s doporučením budíku', sezona: true },
+      { id: 'vybiji', name: 'Bojler vybíjí do topení', desc: 'Zpátečka výměníku je teplejší než přívod', sezona: true },
+      { id: 'kamna', name: 'Přiložit do kamen', desc: 'Světnice a hlavní pokoj, po nastavené době', sezona: true },
+      { id: 'mistnost', name: 'Místnost pod limitem', desc: 'Upozorní toho, kdo má místnost nastavenou, a ve 21:30 předpověď', sezona: true },
+      { id: 'nahrato', name: 'Teplá voda připravená', desc: 'Bojler dohřál, příkon spadl na 0 W' },
+      { id: 'kbelik', name: 'Vylij kbelík', desc: 'Plovák pod pojistným ventilem sepnul' },
+      { id: 'zatopeni', name: 'Zatopení', desc: 'Tuya čidlo zatopení hlásí vodu', krit: true },
+      { id: 'mraz', name: 'Mráz', desc: 'Kterékoli vnitřní čidlo pod 5 °C (kotelna, u bojleru, pokoje)', krit: true },
+      { id: 'offline', name: 'Čidlo nehlásí', desc: 'Shelly nebo Tuya offline přes 30 minut' }
+    ];
+  }
+  isOn(id) { const v = this.state.on[id]; return v === undefined ? true : v; }
+  track(on) {
+    return {
+      trackStyle: 'width: 52px; height: 32px; border-radius: 16px; border: none; cursor: pointer; position: relative; flex-shrink: 0; background: ' + (on ? '#1D4ED8' : '#C9CED6'),
+      knobStyle: 'position: absolute; top: 4px; left: ' + (on ? '24px' : '4px') + '; width: 24px; height: 24px; border-radius: 12px; background: #FFFFFF'
+    };
+  }
+  pill(active, color) {
+    const c = color || '#1D4ED8';
+    return 'min-height: 44px; border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer; padding: 8px; border: 1px solid ' + (active ? c : '#D5D9E0') + '; background: ' + (active ? c : '#FFFFFF') + '; color: ' + (active ? '#FFFFFF' : '#1C1F24');
+  }
+  setMap(key, id, val) { const m = Object.assign({}, this.state[key]); m[id] = val; this.setState({ [key]: m }); }
+  renderVals() {
+    const s = this.state;
+    const leto = s.mode === 'leto', pryc = s.mode === 'pryc';
+    const go = (screen) => () => this.setState({ screen });
+    const alarms = this.alarms().map((a) => {
+      const on = this.isOn(a.id);
+      const paused = leto && a.sezona;
+      const okno = !!s.okno[a.id];
+      const krit = s.kriticke[a.id] === undefined ? !!a.krit : s.kriticke[a.id];
+      const meta = paused ? 'Pozastaveno (léto)' : !on ? 'Vypnuto' : (okno ? (s.od[a.id] || '06:30') + '–' + (s.do[a.id] || '22:30') : 'Kdykoli') + (krit ? ' · hlasitý alarm' : '');
+      return Object.assign({}, a, this.track(on && !paused), {
+        meta, okno, krit, od: s.od[a.id] || '06:30', do: s.do[a.id] || '22:30',
+        ariaToggle: (on ? 'Vypnout ' : 'Zapnout ') + a.name,
+        toggle: () => this.setMap('on', a.id, !on),
+        open: (e) => { if (e) e.preventDefault(); this.setState({ screen: 'detail', sel: a.id, back: 'alarmy' }); }
+      });
+    });
+    const sel = alarms.find((a) => a.id === s.sel) || alarms[0];
+    const aktivni = alarms.filter((a) => this.isOn(a.id) && !(leto && a.sezona)).length;
+    const skup = [
+      { nazev: 'Kotel', barva: '#C2410C', cidla: [['vystup', 'Výstup z kotle', 'Shelly', '74 °C', 18, 88], ['zpatecka', 'Zpátečka do kotle', 'Shelly', '56 °C', 17, 62], ['radiatory', 'Zpátečka z radiátorů', 'Shelly', '41 °C', 15, 48], ['cerpadlo', 'Čerpadlo – příkon', 'Shelly 1PM', '52 W', 0, 55], ['kotelna', 'Kotelna', 'Shelly', '14 °C', 6, 22]] },
+      { nazev: 'Bojler', barva: '#1D4ED8', cidla: [['voda', 'Voda v bojleru', 'Shelly', '52 °C', 38, 61], ['privod', 'Výměník – přívod', 'Shelly', '70 °C', 20, 76], ['zpet', 'Výměník – zpět', 'Shelly', '58 °C', 20, 64], ['prikon', 'Bojler – příkon', 'Shelly 1PM', '0 W', 0, 2050], ['ubojleru', 'Místnost u bojleru', 'Shelly', '16 °C', 9, 18]] },
+      { nazev: 'Místnosti a venku', barva: '#15803D', cidla: [['venku', 'Venku', 'Shelly', '−3 °C', -9, 4], ['m_koupelna', 'Koupelna', 'ESP', '20,5 °C', 16, 23], ['m_mamka', 'Mamka', 'ESP', '19,4 °C', 17, 22], ['m_vlada', 'Vláďa', 'ESP', '21 °C', 18, 23], ['m_rytirna', 'Rytírna', 'ESP', '17,8 °C', 14, 20], ['m_svetnice', 'Světnice', 'ESP', '22,4 °C', 15, 25], ['m_hlavni', 'Hlavní pokoj', 'ESP', '19,6 °C', 14, 23]] }
+    ];
+    const vse = [];
+    skup.forEach((g) => g.cidla.forEach((c) => vse.push({ id: c[0], nazev: c[1], zdroj: c[2], hodnota: c[3], lo: c[4], hi: c[5], skupina: g.nazev, barva: g.barva })));
+    const cidlo = vse.find((c) => c.id === s.cidlo) || vse[0];
+    const unit = cidlo.hodnota.indexOf('W') > 0 ? ' W' : ' °C';
+    const fmt = (v) => (v < 0 ? '−' + Math.abs(v) : String(v)) + unit;
+    const n = { '24h': 24, '7d': 42, '30d': 60, 'rok': 52 }[s.rozsah];
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      const x = Math.round(i * 330 / (n - 1));
+      const w = (Math.sin(i * 0.55 + cidlo.lo) + 1) / 2 * 0.7 + (Math.sin(i * 0.13) + 1) / 2 * 0.3;
+      pts.push(x + ',' + Math.round(128 - w * 116));
+    }
+    const fmtT = (v) => (v < 0 ? '−' + Math.abs(v) : String(v).replace('.', ',')) + ' °C';
+    const kamnaDef = [['svetnice', 'Světnice', 22.4], ['hlavni', 'Hlavní pokoj', 19.6]];
+    const kamna = kamnaDef.map(([id, nazev, t]) => {
+      const k = s.kamna[id];
+      const upd = (patch) => { const all = Object.assign({}, s.kamna); all[id] = Object.assign({}, k, patch); this.setState({ kamna: all }); };
+      const zbyva = k.interval - k.pred;
+      const h = 21 + Math.floor(zbyva), mi = Math.round((zbyva % 1) * 60);
+      return {
+        nazev, teplota: fmtT(t), trend: leto || !k.hori ? 'klesá −0,4 °C/h' : k.pred < 1 ? 'bude stoupat' : 'drží se',
+        stav: leto ? 'Léto – mimo provoz' : k.hori ? (k.pred === 0 ? 'Přiloženo právě teď · teplota bude stoupat' : 'Hoří · přiloženo před ' + String(k.pred).replace('.', ',') + ' h') : 'Nehoří',
+        badge: k.hori && !leto ? 'hoří' : 'nehoří',
+        badgeStyle: 'font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 10px; background: ' + (k.hori && !leto ? '#FEF3C7; color: #78350F' : '#F3F4F6; color: #5B6270'),
+        pripomenu: k.hori && !leto ? String(h % 24) + ':' + String(mi).padStart(2, '0') : '–',
+        paliva: [['drevo', 'Dřevo'], ['brikety', 'Brikety']].map(([pid, label]) => ({ label, style: this.pill(k.palivo === pid, '#B45309') + '; flex: 1', pick: () => upd({ palivo: pid }) })),
+        polenaLabel: k.polena + (k.polena === 1 ? ' poleno' : k.polena < 5 ? ' polena' : ' polen'),
+        minus: () => upd({ polena: Math.max(1, k.polena - 1) }), plus: () => upd({ polena: Math.min(10, k.polena + 1) }),
+        priloz: () => upd({ hori: true, pred: 0 }), dohorelo: () => upd({ hori: false }),
+        intervalLabel: String(k.interval).replace('.', ',') + ' h',
+        intMinus: () => upd({ interval: Math.max(0.5, k.interval - 0.25) }), intPlus: () => upd({ interval: Math.min(6, k.interval + 0.25) })
+      };
+    });
+    const mistDef = [['koupelna', 'Koupelna', 20.5, 'kotel', 'tobě'], ['mamka', 'Mamka', 19.4, 'kotel', 'mamce a tobě'], ['vlada', 'Vláďa', 21, 'kotel', 'Vláďovi'], ['rytirna', 'Rytírna', 17.8, 'kotel', 'tobě'], ['svetnice', 'Světnice', 22.4, 'kamna', 'tobě'], ['hlavni', 'Hlavní pokoj', 19.6, 'kamna', 'tobě']];
+    const kamnaStav = { svetnice: s.kamna.svetnice, hlavni: s.kamna.hlavni };
+    const mistnosti = mistDef.map(([id, nazev, t, top, komu]) => {
+      const min = s.minima[id];
+      const pod = t < min;
+      const kk = kamnaStav[id];
+      const stoupa = !leto && ((top === 'kamna' && kk && kk.hori && kk.pred < 1) || (top === 'kotel' && s.prilozeno));
+      const setMin = (v) => { const m = Object.assign({}, s.minima); m[id] = v; this.setState({ minima: m }); };
+      return {
+        nazev, teplotaLabel: fmtT(t), minLabel: fmtT(min),
+        boxStyle: 'display: flex; justify-content: space-between; border-radius: 10px; padding: 10px; background: ' + (pod ? '#FEE2E2' : '#F3F4F6'),
+        teplotaStyle: 'font-size: 20px; font-weight: 600; color: ' + (pod ? '#B91C1C' : '#1C1F24'),
+        minus: () => setMin(Math.max(10, min - 0.5)), plus: () => setMin(Math.min(26, min + 0.5)),
+        teplotaLabel: fmtT(t) + (stoupa ? ' ↑' : ''),
+        info: stoupa ? 'Přiloženo – teplota bude stoupat, alarm na hodinu ztichne · upozornění ' + komu : (pod ? 'Pod limitem – ' : '') + 'topí ' + (top === 'kotel' ? 'kotel' : 'kamna') + ' · upozornění ' + komu + (pod ? '' : ' · pod limit kolem ' + (top === 'kotel' ? '4:20' : '2:50'))
+      };
+    });
+    const titles = { prehled: 'Chalupa', kotel: 'Kotel', bojler: 'Bojler', alarmy: 'Alarmy', detail: sel.name, nastaveni: 'Nastavení', cidla: 'Čidla', cidlo: cidlo.nazev, kamna: 'Kamna', mistnosti: 'Místnosti' };
+    const subs = { prehled: 'Dakon DOR F 12 · OKC 100', kotel: 'Dakon DOR F 12', bojler: 'Dražice OKC 100', alarmy: 'Klepni pro detail a čas', detail: 'Nastavení alarmu', nastaveni: 'Režim, limity, tichý režim', cidla: 'Všechna čidla a jejich historie', cidlo: cidlo.skupina, kamna: 'Světnice a hlavní pokoj', mistnosti: 'Každý si nastaví své minimum' };
+    const modeLabels = { sezona: 'Topná sezóna', leto: 'Léto', pryc: 'Nikdo doma' };
+    const modeColors = { sezona: ['#FFEDD5', '#7C2D12'], leto: ['#FEF3C7', '#78350F'], pryc: ['#E0E7FF', '#1E3A8A'] };
+    const kg = s.mnozstvi;
+    const bojlerVyp = pryc || s.bojlerRezim === 'vyp';
+    const hrejeKotel = !leto && !bojlerVyp && s.bojlerRezim === 'auto';
+    const prikon = (bojlerVyp || hrejeKotel) ? '0 W' : '2 kW';
+    const bojlerStav = leto ? (bojlerVyp ? 'Vypnutý' : 'Hřeje elektřina, kotel stojí') : bojlerVyp ? 'Elektřina vypnutá' + (pryc ? ' – nikdo doma' : '') : hrejeKotel ? 'Hřeje kotel, elektřina čeká' : 'Hřeje elektřina';
+    const rez = [['auto', 'Auto'], ['zap', 'Vždy'], ['vyp', 'Vypnuto']];
+    const rezPopis = { auto: 'Když topí kotel, elektřina se vypne. Když kotel vystydne a voda je pod 45 °C, zapne se.', zap: 'Elektřina hřeje podle termostatu bojleru, nezávisle na kotli.', vyp: 'Elektrický ohřev je vypnutý. Hřeje jen kotel.' };
+    const tabDefs = [['prehled', 'Přehled'], ['kotel', 'Kotel'], ['kamna', 'Kamna'], ['bojler', 'Bojler'], ['cidla', 'Čidla'], ['alarmy', 'Alarmy']];
+    const activeTab = s.screen === 'detail' ? 'alarmy' : s.screen === 'cidlo' ? 'cidla' : s.screen === 'mistnosti' ? 'prehled' : s.screen;
+    return {
+      title: titles[s.screen], subtitle: subs[s.screen],
+      modeLabel: modeLabels[s.mode],
+      modeBadgeStyle: 'font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 10px; background: ' + modeColors[s.mode][0] + '; color: ' + modeColors[s.mode][1],
+      showBack: s.screen === 'detail' || s.screen === 'cidlo' || s.screen === 'mistnosti', goBack: () => this.setState({ screen: s.back }),
+      isPrehled: s.screen === 'prehled', isKotel: s.screen === 'kotel', isBojler: s.screen === 'bojler',
+      isAlarmy: s.screen === 'alarmy', isDetail: s.screen === 'detail', isNastaveni: s.screen === 'nastaveni', isCidla: s.screen === 'cidla', isKamna: s.screen === 'kamna', isMistnosti: s.screen === 'mistnosti',
+      kamna, mistnosti,
+      kamnaSouhrn: leto ? 'Léto – mimo provoz' : kamna.map((k) => k.nazev + ': ' + k.badge).join(' · '),
+      goKamna: (e) => { if (e) e.preventDefault(); this.setState({ screen: 'kamna' }); },
+      goMistnosti: (e) => { if (e) e.preventDefault(); this.setState({ screen: 'mistnosti', back: 'prehled' }); }, isCidlo: s.screen === 'cidlo',
+      goNastaveni: () => this.setState({ screen: 'nastaveni' }),
+      skupiny: skup.map((g) => ({ nazev: g.nazev, cidla: g.cidla.map((c) => ({ nazev: c[1], zdroj: c[2], hodnota: c[3], open: (e) => { if (e) e.preventDefault(); this.setState({ screen: 'cidlo', cidlo: c[0], back: 'cidla' }); } })) })),
+      cidlo: Object.assign({}, cidlo, { min: fmt(cidlo.lo), max: fmt(cidlo.hi), avg: fmt(Math.round((cidlo.lo + cidlo.hi) / 2)) }),
+      graf: pts.join(' '),
+      rozsahy: [['24h', '24 h'], ['7d', '7 dní'], ['30d', '30 dní'], ['rok', 'Rok']].map(([id, label]) => ({ label, style: this.pill(s.rozsah === id), pick: () => this.setState({ rozsah: id }) })),
+      rozsahOd: { '24h': 'před 24 h', '7d': 'před 7 dny', '30d': 'před 30 dny', rok: 'před rokem' }[s.rozsah],
+      isLeto: leto, isPryc: pryc, kotelAktivni: !leto,
+      goKotel: (e) => { if (e) e.preventDefault(); this.setState({ screen: 'kotel' }); },
+      goBojler: (e) => { if (e) e.preventDefault(); this.setState({ screen: 'bojler' }); },
+      goAlarmy: (e) => { if (e) e.preventDefault(); this.setState({ screen: 'alarmy' }); },
+      kotelStav: leto ? 'Letní režim – mimo provoz' : 'Topí · čerpadlo běží',
+      tVystup: leto ? '18 °C' : '74 °C', tZpatecka: leto ? '18 °C' : '56 °C', dohori: leto ? '–' : '2:40',
+      cerpadlo: leto ? 'stojí' : '52 W',
+      paliva: [['uhli', 'Uhlí'], ['drevo', 'Dřevo'], ['brikety', 'Brikety']].map(([id, label]) => ({ label, style: this.pill(s.palivo === id, '#C2410C') + '; flex: 1', pick: () => this.setState({ palivo: id }) })),
+      mnozstviLabel: kg + (kg === 1 ? ' kbelík' : kg < 5 ? ' kbelíky' : ' kbelíků'),
+      minus: () => this.setState({ mnozstvi: Math.max(0.5, kg - 0.5) }),
+      plus: () => this.setState({ mnozstvi: Math.min(6, kg + 0.5) }),
+      priloz: () => this.setState({ prilozeno: true }),
+      prilozeniInfo: s.prilozeno ? 'Zapsáno právě teď. Teplota v místnostech na kotli bude stoupat, předpověď se přepočítala.' : 'Poslední přiložení před 2,1 h (2 kbelíky uhlí)',
+      prikon, bojlerStav, vymPrivod: hrejeKotel ? '70 °C' : '24 °C', vymZpet: hrejeKotel ? '58 °C' : '23 °C',
+      bojlerRezimy: rez.map(([id, label]) => ({ label, style: this.pill(s.bojlerRezim === id), pick: () => this.setState({ bojlerRezim: id }) })),
+      rezimPopis: pryc ? 'Režim Nikdo doma: elektřina je vypnutá, dokud nenaplánuješ příjezd.' : rezPopis[s.bojlerRezim],
+      prijezd: s.prijezd, setPrijezd: (e) => this.setState({ prijezd: e.target.value, naplanovano: false }),
+      naplanuj: () => this.setState({ naplanovano: true }),
+      naplanLabel: s.naplanovano ? 'Naplánováno: bojler se zapne 3 h předem' : 'Naplánovat ohřev',
+      alarmList: alarms, sel, selOkno: sel.okno, selSezona: !!sel.sezona,
+      alarmSouhrn: aktivni + ' z ' + alarms.length + ' zapnuto' + (leto ? ' · kotel pozastaven' : ''),
+      kdykoliStyle: this.pill(!sel.okno), oknoStyle: this.pill(sel.okno),
+      setKdykoli: () => this.setMap('okno', sel.id, false), setOkno: () => this.setMap('okno', sel.id, true),
+      setOd: (e) => this.setMap('od', sel.id, e.target.value), setDo: (e) => this.setMap('do', sel.id, e.target.value),
+      bezneStyle: this.pill(!sel.krit), kritickeStyle: this.pill(sel.krit, '#B91C1C'),
+      setBezne: () => this.setMap('kriticke', sel.id, false), setKriticke: () => this.setMap('kriticke', sel.id, true),
+      rezimy: [['sezona', 'Topná sezóna', 'Kotel i všechny alarmy běží'], ['leto', 'Léto', 'Kotel a jeho alarmy pozastavené, bojler na elektřinu'], ['pryc', 'Nikdo na chalupě', 'Bojler vypnutý, hlídá se mráz a zatopení']].map(([id, label, popis]) => ({
+        label, popis, pick: () => this.setState({ mode: id }),
+        style: 'min-height: 56px; text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; cursor: pointer; background: ' + (s.mode === id ? '#EFF6FF' : '#FFFFFF') + '; border: ' + (s.mode === id ? '2px solid #1D4ED8' : '1px solid #D5D9E0') + '; color: #1C1F24'
+      })),
+      tabs: tabDefs.map(([id, label]) => ({ label, go: go(id), style: 'min-height: 44px; border: none; background: none; cursor: pointer; font-size: 12px; font-weight: ' + (activeTab === id ? '600' : '500') + '; color: ' + (activeTab === id ? '#1D4ED8' : '#5B6270') }))
+    };
+  }
+}
+
+const comp = new Component({});
+const TPL = document.getElementById('tpl');
+const ROOT = document.getElementById('app');
+const HOLE = /\{\{\s*([^}]+?)\s*\}\}/g;
+function look(path, scope) {
+  if (path === 'true') return true; if (path === 'false') return false;
+  if (/^-?\d+(\.\d+)?$/.test(path)) return Number(path);
+  let v = scope; for (const k of path.split('.')) { if (v == null) return undefined; v = v[k]; } return v;
+}
+function whole(str) { const m = /^\s*\{\{\s*([^}]+?)\s*\}\}\s*$/.exec(str || ''); return m ? m[1] : null; }
+function interp(str, scope) { return str.replace(HOLE, (_, p) => { const v = look(p, scope); return v == null ? '' : String(v); }); }
+function build(node, scope, parent) {
+  if (node.nodeType === 3) { parent.appendChild(document.createTextNode(interp(node.nodeValue, scope))); return; }
+  if (node.nodeType !== 1) return;
+  const tag = node.localName;
+  if (tag === 'sc-if') { const p = whole(node.getAttribute('value')); if (look(p, scope)) node.childNodes.forEach((c) => build(c, scope, parent)); return; }
+  if (tag === 'sc-for') {
+    const list = look(whole(node.getAttribute('list')), scope) || []; const as = node.getAttribute('as') || 'item';
+    list.forEach((it, i) => { const sc = Object.create(scope); sc[as] = it; sc.$index = i; node.childNodes.forEach((c) => build(c, sc, parent)); });
+    return;
+  }
+  const el = node.namespaceURI === 'http://www.w3.org/2000/svg' ? document.createElementNS(node.namespaceURI, node.localName) : document.createElement(tag);
+  for (const a of Array.from(node.attributes)) {
+    const name = a.name;
+    if (/^on/.test(name)) {
+      const fn = look(whole(a.value), scope);
+      const ev = name.slice(2).toLowerCase();
+      if (typeof fn === 'function') el.addEventListener(ev === 'change' && /input|select/.test(tag) ? 'change' : ev, fn);
+      continue;
+    }
+    if (name.indexOf('hint-') === 0) continue;
+    const w = whole(a.value);
+    const val = w !== null ? look(w, scope) : interp(a.value, scope);
+    if (name === 'value' && (tag === 'input' || tag === 'select')) { el.value = val == null ? '' : val; el.setAttribute('value', val == null ? '' : val); continue; }
+    if (val === false || val == null) continue;
+    el.setAttribute(name, val === true ? '' : String(val));
+  }
+  const kids = node.localName === 'template' ? node.content.childNodes : node.childNodes;
+  kids.forEach((c) => build(c, scope, el));
+  parent.appendChild(el);
+}
+let pending = false;
+function scheduleRender() { if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; render(); }); }
+function render() {
+  const scrollEl = ROOT.querySelector('[data-scroll]'); const top = scrollEl ? scrollEl.scrollTop : 0;
+  const vals = comp.renderVals();
+  const frag = document.createDocumentFragment();
+  TPL.content.childNodes.forEach((c) => build(c, vals, frag));
+  ROOT.replaceChildren(frag);
+  const ns = ROOT.querySelector('[data-scroll]'); if (ns && comp.state.screen === lastScreen) ns.scrollTop = top;
+  lastScreen = comp.state.screen;
+}
+let lastScreen = null;
+render();
+
+</script>
+</body>
+</html>

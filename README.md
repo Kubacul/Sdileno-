@@ -9,3 +9,7 @@ Návody a dokumenty ke sdílení.
 ## Mediální centrum pro tablet
 
 - [Mediální centrum – instalace, verze a změny](medialni-centrum/): z tabletu s Windows 8.1 / 10 udělá mediální centrum. Nejnovější verze ke stažení: https://github.com/Kubacul/Sdileno-/raw/main/medialni-centrum/Tatka-tablet.zip
+
+## Chalupa – Home Assistant
+
+- [Klikací ukázka ovládání chalupy](https://htmlpreview.github.io/?https://github.com/Kubacul/Sdileno-/blob/main/chalupa-home-assistant/index.html): kotel, krbová kamna, bojler, místnosti a alarmy. Data jsou simulovaná. Podrobnosti v [chalupa-home-assistant](chalupa-home-assistant/).
