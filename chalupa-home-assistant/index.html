@@ -374,12 +374,27 @@ html,body{background:#E5E7EB}
 </div>
 <div style="background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
 <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
-<sc-for list="{{ rozsahy }}" as="r" hint-placeholder-count="4">
+<sc-for list="{{ rozsahy }}" as="r" hint-placeholder-count="7">
 <button onClick="{{ r.pick }}" style="{{ r.style }}">{{ r.label }}</button>
 </sc-for>
 </div>
-<svg width="100%" viewBox="0 0 330 140" role="img" aria-label="Graf historie čidla"><line x1="0" y1="130" x2="330" y2="130" stroke="#E5E7EB"/><line x1="0" y1="70" x2="330" y2="70" stroke="#F0F1F3"/><line x1="0" y1="10" x2="330" y2="10" stroke="#F0F1F3"/><polyline fill="none" stroke="{{ cidlo.barva }}" stroke-width="2.5" points="{{ graf }}"/></svg>
-<div style="display: flex; justify-content: space-between; font-size: 12px; color: #5B6270"><span>{{ rozsahOd }}</span><span>teď</span></div>
+<div style="display: flex; gap: 6px">
+<div style="position: relative; width: 40px; flex-shrink: 0; font-size: 11px; color: #5B6270; text-align: right">
+<sc-for list="{{ grafY }}" as="gy" hint-placeholder-count="3">
+<span style="{{ gy.st }}">{{ gy.t }}</span>
+</sc-for>
+</div>
+<div style="flex: 1; position: relative">
+<svg width="100%" viewBox="0 0 300 140" preserveAspectRatio="none" style="display: block; height: 150px" role="img" aria-label="Graf historie čidla"><line x1="0" y1="10" x2="300" y2="10" stroke="#F0F1F3"/><line x1="0" y1="70" x2="300" y2="70" stroke="#F0F1F3"/><line x1="0" y1="130" x2="300" y2="130" stroke="#E5E7EB"/><polyline fill="none" stroke="{{ cidlo.barva }}" stroke-width="2.5" vector-effect="non-scaling-stroke" points="{{ graf }}"/></svg>
+<span style="{{ grafMax.dot }}"></span><span style="{{ grafMax.lab }}">{{ grafMax.t }}</span>
+<span style="{{ grafMin.dot }}"></span><span style="{{ grafMin.lab }}">{{ grafMin.t }}</span>
+</div>
+</div>
+<div style="position: relative; height: 16px; margin-left: 46px; font-size: 11px; color: #5B6270">
+<sc-for list="{{ grafX }}" as="gx" hint-placeholder-count="5">
+<span style="{{ gx.st }}">{{ gx.t }}</span>
+</sc-for>
+</div>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
 <div style="background: #F3F4F6; border-radius: 10px; padding: 8px"><div style="font-size: 12px; color: #5B6270">Minimum</div><div style="font-size: 16px; font-weight: 600">{{ cidlo.min }}</div></div>
 <div style="background: #F3F4F6; border-radius: 10px; padding: 8px"><div style="font-size: 12px; color: #5B6270">Průměr</div><div style="font-size: 16px; font-weight: 600">{{ cidlo.avg }}</div></div>
@@ -858,13 +873,41 @@ class Component extends DCLogic {
     const cidlo = vse.find((c) => c.id === s.cidlo) || vse[0];
     const unit = cidlo.hodnota.indexOf('W') > 0 ? ' W' : ' °C';
     const fmt = (v) => (v < 0 ? '−' + Math.abs(v) : String(v)) + unit;
-    const n = { '24h': 24, '7d': 42, '30d': 60, 'rok': 52 }[s.rozsah];
-    const pts = [];
-    for (let i = 0; i < n; i++) {
-      const x = Math.round(i * 330 / (n - 1));
-      const w = (Math.sin(i * 0.55 + cidlo.lo) + 1) / 2 * 0.7 + (Math.sin(i * 0.13) + 1) / 2 * 0.3;
-      pts.push(x + ',' + Math.round(128 - w * 116));
-    }
+    // historie: data podle rozsahu, poslední bod = aktuální hodnota; osy a min/max z dat
+    const R = { '1h': [30, 0.08, 60], '2h': [30, 0.12, 120], '6h': [36, 0.3, 360], '24h': [48, 0.6, 1440], '7d': [56, 0.85, 10080], '30d': [60, 0.95, 43200], 'rok': [52, 1, 525600] }[s.rozsah] || [48, 0.6, 1440];
+    const n = R[0];
+    const jeW = unit === ' W';
+    const cur = parseFloat(String(cidlo.hodnota).replace('−', '-').replace(',', '.').replace(/[^0-9.\-]/g, ''));
+    const span = (cidlo.hi - cidlo.lo) * R[1];
+    const f = (i) => 0.6 * Math.sin(i * 6.3 * (R[1] + 0.3) / n + cidlo.lo) + 0.4 * Math.sin(i * 17 / n + 1.3);
+    const vals = [];
+    for (let i = 0; i < n; i++) { let v = cur + span * 0.5 * (f(i) - f(n - 1)); if (jeW) v = Math.max(0, v); vals.push(v); }
+    const dmin = Math.min(...vals), dmax = Math.max(...vals);
+    const krok = jeW ? Math.max(10, Math.pow(10, Math.floor(Math.log10(Math.max(1, dmax - dmin))))) : (dmax - dmin < 2 ? 0.5 : dmax - dmin < 6 ? 1 : dmax - dmin < 15 ? 2 : 5);
+    const yLo = Math.floor(dmin / krok) * krok, yHi = Math.max(Math.ceil(dmax / krok) * krok, yLo + krok);
+    const Y = (v) => 10 + (yHi - v) / (yHi - yLo) * 120;
+    const X = (i) => i * 300 / (n - 1);
+    const pts = vals.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1));
+    const fv = (v) => (jeW ? String(Math.round(v)) : v.toFixed(1).replace('.', ',')).replace('-', '−') + unit;
+    const iMax = vals.indexOf(dmax), iMin = vals.indexOf(dmin);
+    const bod = (i, v, nahore) => ({
+      t: fv(v),
+      dot: 'position: absolute; width: 8px; height: 8px; border-radius: 4px; background: #FFFFFF; border: 2px solid ' + cidlo.barva + '; box-sizing: border-box; left: calc(' + (X(i) / 3).toFixed(1) + '% - 4px); top: calc(' + (Y(v) / 1.4).toFixed(1) + '% - 4px)',
+      lab: 'position: absolute; font-size: 11px; font-weight: 600; color: #1C1F24; background: rgba(255,255,255,.85); padding: 0 3px; border-radius: 4px; white-space: nowrap; top: calc(' + (Y(v) / 1.4).toFixed(1) + '% ' + (nahore ? '- 20px' : '+ 6px') + '); ' + (X(i) > 220 ? 'right: ' + (100 - X(i) / 3).toFixed(1) + '%' : X(i) < 40 ? 'left: ' + (X(i) / 3).toFixed(1) + '%' : 'left: ' + (X(i) / 3).toFixed(1) + '%; transform: translateX(-50%)')
+    });
+    const nyni = new Date(2026, 11, 5, 20, 40);
+    const dny = ['Ne', 'Po', 'Út', 'St', 'Čt', 'Pá', 'So'], mes = ['led', 'úno', 'bře', 'dub', 'kvě', 'čvn', 'čvc', 'srp', 'zář', 'říj', 'lis', 'pro'];
+    const popisCasu = (minPred) => {
+      if (minPred === 0) return 'teď';
+      const d = new Date(nyni.getTime() - minPred * 60000);
+      if (R[2] <= 1440) return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
+      if (R[2] <= 10080) return dny[d.getDay()] + ' ' + d.getDate() + '.';
+      if (R[2] <= 43200) return d.getDate() + '. ' + (d.getMonth() + 1) + '.';
+      return mes[d.getMonth()];
+    };
+    const grafX = [0, 0.25, 0.5, 0.75, 1].map((q, k) => ({ t: popisCasu(Math.round(R[2] * (1 - q))), st: 'position: absolute; white-space: nowrap; left: ' + (q * 100) + '%; transform: translateX(' + (k === 0 ? '0' : k === 4 ? '-100%' : '-50%') + ')' }));
+    const grafY = [yHi, (yHi + yLo) / 2, yLo].map((v, k) => ({ t: fv(v), st: 'position: absolute; right: 0; white-space: nowrap; top: ' + [7.1, 50, 92.9][k] + '%; transform: translateY(-50%)' }));
+    const avg = vals.reduce((a, b2) => a + b2, 0) / n;
     const espRoom = cidlo.id.indexOf('m_') === 0 ? cidlo.id.slice(2) : null;
     const espDef = [['a_pretapi', 'Přetápění kotle a čerpadlo', 'kritické, bliká a pípá', true], ['a_bojler_horky', 'Bojler se přehřívá', 'kritické – kotel přetápí bojler', true], ['a_zdroj', 'Vypnutý zdroj u kotle', 'kritické', true], ['a_kotel', 'Přilož do kotle', 'kotel dohořívá', false], ['a_kamna', 'Přilož do kamen', 'kamna v místnosti dohořívají', false], ['a_bojler', 'Info: topí bojler a teplá voda', 'jen svítí, nepípá', false], ['a_mraz', 'Mráz', 'kritické', true], ['a_zatopeni', 'Zatopení', 'kritické', true], ['a_limit', 'Místnost pod minimem', 'jen svítí, nepípá', true], ['pipani', 'Pípání', 'bzučák v čidle', true], ['blikani', 'Blikání displeje', 'inverzní blikání u alarmu', true]];
     const espGetR = (room, k, d) => { const v = s.esp[room + '.' + k]; if (v !== undefined) return v; if (room === 'svetnice' && k.indexOf('a_') === 0) return true; return d; };
@@ -957,9 +1000,9 @@ class Component extends DCLogic {
       goMistnosti: (e) => { if (e) e.preventDefault(); this.setState({ screen: 'mistnosti', back: 'prehled' }); }, isCidlo: s.screen === 'cidlo',
       goNastaveni: () => this.setState({ screen: 'nastaveni' }),
       skupiny: skup.map((g) => ({ nazev: g.nazev, cidla: g.cidla.map((c) => ({ nazev: c[1], zdroj: c[2], hodnota: c[3], open: (e) => { if (e) e.preventDefault(); this.setState({ screen: 'cidlo', cidlo: c[0], back: 'cidla', espZprava: '' }); } })) })),
-      cidlo: Object.assign({}, cidlo, { min: fmt(cidlo.lo), max: fmt(cidlo.hi), avg: fmt(Math.round((cidlo.lo + cidlo.hi) / 2)) }),
-      graf: pts.join(' '),
-      rozsahy: [['24h', '24 h'], ['7d', '7 dní'], ['30d', '30 dní'], ['rok', 'Rok']].map(([id, label]) => ({ label, style: this.pill(s.rozsah === id), pick: () => this.setState({ rozsah: id }) })),
+      cidlo: Object.assign({}, cidlo, { min: fv(dmin), max: fv(dmax), avg: fv(avg) }),
+      graf: pts.join(' '), grafX, grafY, grafMax: bod(iMax, dmax, true), grafMin: bod(iMin, dmin, false),
+      rozsahy: [['1h', '1 h'], ['2h', '2 h'], ['6h', '6 h'], ['24h', '24 h'], ['7d', '7 dní'], ['30d', '30 dní'], ['rok', 'Rok']].map(([id, label]) => ({ label, style: this.pill(s.rozsah === id), pick: () => this.setState({ rozsah: id }) })),
       rozsahOd: { '24h': 'před 24 h', '7d': 'před 7 dny', '30d': 'před 30 dny', rok: 'před rokem' }[s.rozsah],
       isLeto: leto, isPryc: pryc, kotelAktivni: !leto,
       goKotel: (e) => { if (e) e.preventDefault(); this.setState({ screen: 'kotel' }); },
