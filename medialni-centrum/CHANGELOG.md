@@ -1,5 +1,14 @@
 # Mediální centrum – přehled změn
 
+## 1.7.0 (2026-12-19)
+
+- Nová dlaždice Televize: dálkový ovladač na Android TV / Google TV (jako aplikace remoteATV).
+- Ovládání: šipky a OK, Zpět, Domů, hlasitost, ztlumit, kanály, vstup, zapnout/vypnout, přehrát/pauza, nabídka; spuštění YouTube a Netflixu na televizi.
+- Párování: tablet sám najde televize v síti, kód z televize se opíše tlačítky na obrazovce. Jen jednou.
+- Nápověda doplněna o ovladač televize.
+
+Stáhnout: [Tatka-tablet-1.7.0.zip](verze/Tatka-tablet-1.7.0.zip)
+
 ## 1.6.0 (2026-12-19)
 
 - Nápověda přímo v mediálním centru: tlačítko ? nahoře nebo Nastavení → Nápověda. Obsah s rychlými skoky na jednotlivé části.

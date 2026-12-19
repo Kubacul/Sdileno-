@@ -1,8 +1,18 @@
 {
-  "verze": "1.6.0",
+  "verze": "1.7.0",
   "datum": "2026-12-19",
-  "soubor": "verze/Tatka-tablet-1.6.0.zip",
+  "soubor": "verze/Tatka-tablet-1.7.0.zip",
   "historie": [
+    {
+      "verze": "1.7.0",
+      "datum": "2026-12-19",
+      "zmeny": [
+        "Nová dlaždice Televize: dálkový ovladač na Android TV / Google TV (jako aplikace remoteATV).",
+        "Ovládání: šipky a OK, Zpět, Domů, hlasitost, ztlumit, kanály, vstup, zapnout/vypnout, přehrát/pauza, nabídka; spuštění YouTube a Netflixu na televizi.",
+        "Párování: tablet sám najde televize v síti, kód z televize se opíše tlačítky na obrazovce. Jen jednou.",
+        "Nápověda doplněna o ovladač televize."
+      ]
+    },
     {
       "verze": "1.6.0",
       "datum": "2026-12-19",
