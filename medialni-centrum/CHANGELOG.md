@@ -1,5 +1,12 @@
 # Mediální centrum – přehled změn
 
+## 1.4.0 (2026-12-19)
+
+- Nastavení → Režim tabletu: přepnutí mezi režimem tabletu a plochou (po potvrzení se tablet restartuje).
+- Instalace se na Windows 10 zeptá, jestli má tablet startovat v režimu tabletu, na plochu, nebo nechat, jak je.
+
+Stáhnout: [Tatka-tablet-1.4.0.zip](verze/Tatka-tablet-1.4.0.zip)
+
 ## 1.3.3 (2026-12-19)
 
 - Funguje v režimu tabletu: ⌂ Menu a ✕ Zavřít vrátí rovnou do mediálního centra, ne na Start.
