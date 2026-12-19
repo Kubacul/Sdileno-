@@ -1,5 +1,12 @@
 # Mediální centrum – přehled změn
 
+## 1.9.1 (2026-12-19)
+
+- YouTube, YouTube Music, Karaoke, Hudba z mobilů a Internet se otevřou přes celou obrazovku (i při návratu do už otevřeného okna).
+- Vypnout jde v C:\MedialniCentrum\nastaveni.txt (CelaObrazovka = ne).
+
+Stáhnout: [Tatka-tablet-1.9.1.zip](verze/Tatka-tablet-1.9.1.zip)
+
 ## 1.9.0 (2026-12-19)
 
 - Ovládání tabletu z mobilu: Nastavení → Ovládání z mobilu ukáže QR kód, mobil se připojí přes Wi-Fi.

@@ -1,8 +1,16 @@
 {
-  "verze": "1.9.0",
+  "verze": "1.9.1",
   "datum": "2026-12-19",
-  "soubor": "verze/Tatka-tablet-1.9.0.zip",
+  "soubor": "verze/Tatka-tablet-1.9.1.zip",
   "historie": [
+    {
+      "verze": "1.9.1",
+      "datum": "2026-12-19",
+      "zmeny": [
+        "YouTube, YouTube Music, Karaoke, Hudba z mobilů a Internet se otevřou přes celou obrazovku (i při návratu do už otevřeného okna).",
+        "Vypnout jde v C:\\MedialniCentrum\\nastaveni.txt (CelaObrazovka = ne)."
+      ]
+    },
     {
       "verze": "1.9.0",
       "datum": "2026-12-19",
