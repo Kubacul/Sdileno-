@@ -1,5 +1,13 @@
 # Mediální centrum – přehled změn
 
+## 1.5.0 (2026-12-19)
+
+- Stav baterie vedle hodin: procenta, ⚡ = nabíjí se, ✓ = nabito na nabíječce.
+- Zelená = na nabíječce, červená = pod 20 % na baterii; pod 15 % upozornění „Připoj nabíječku“.
+- Stav baterie je i v Nastavení → O tabletu.
+
+Stáhnout: [Tatka-tablet-1.5.0.zip](verze/Tatka-tablet-1.5.0.zip)
+
 ## 1.4.0 (2026-12-19)
 
 - Nastavení → Režim tabletu: přepnutí mezi režimem tabletu a plochou (po potvrzení se tablet restartuje).
