@@ -1,5 +1,13 @@
 # Mediální centrum – přehled změn
 
+## 1.3.1 (2026-12-19)
+
+- Instalace: klepnutí prstem do okna nastavení už skript nepozastaví (vypnutý režim „Vybrat“).
+- Instalace: když se program nepodaří stáhnout přímo, zkusí se nainstalovat přes winget (VLC, FastStone, IrfanView).
+- Návod: jak odpovídat na otázky přes dotykovou klávesnici.
+
+Stáhnout: [Tatka-tablet-1.3.1.zip](verze/Tatka-tablet-1.3.1.zip)
+
 ## 1.3.0 (2026-11-29)
 
 - Aktualizace se hledají automaticky – minutu po spuštění a pak každých 6 hodin.
