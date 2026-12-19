@@ -1,5 +1,12 @@
 # Mediální centrum – přehled změn
 
+## 1.9.2 (2026-12-19)
+
+- Menší zátěž: kontrola dlaždic a lišty běží řidčeji a jen když je to potřeba (hlavně při přehrávání v pozadí).
+- Diagnostika zamrzání: každou minutu se zapisuje volná paměť a spotřeba prohlížeče do C:\MedialniCentrum\diag-log.txt.
+
+Stáhnout: [Tatka-tablet-1.9.2.zip](verze/Tatka-tablet-1.9.2.zip)
+
 ## 1.9.1 (2026-12-19)
 
 - YouTube, YouTube Music, Karaoke, Hudba z mobilů a Internet se otevřou přes celou obrazovku (i při návratu do už otevřeného okna).

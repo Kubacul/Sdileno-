@@ -1,8 +1,16 @@
 {
-  "verze": "1.9.1",
+  "verze": "1.9.2",
   "datum": "2026-12-19",
-  "soubor": "verze/Tatka-tablet-1.9.1.zip",
+  "soubor": "verze/Tatka-tablet-1.9.2.zip",
   "historie": [
+    {
+      "verze": "1.9.2",
+      "datum": "2026-12-19",
+      "zmeny": [
+        "Menší zátěž: kontrola dlaždic a lišty běží řidčeji a jen když je to potřeba (hlavně při přehrávání v pozadí).",
+        "Diagnostika zamrzání: každou minutu se zapisuje volná paměť a spotřeba prohlížeče do C:\\MedialniCentrum\\diag-log.txt."
+      ]
+    },
     {
       "verze": "1.9.1",
       "datum": "2026-12-19",
