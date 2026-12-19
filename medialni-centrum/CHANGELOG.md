@@ -1,5 +1,11 @@
 # Mediální centrum – přehled změn
 
+## 1.9.3 (2026-12-19)
+
+- Nový soubor 5-DIAGNOSTIKA.cmd: posbírá informace o tabletu, ovladačích, pádech, baterii a paměti do ZIPu na ploše (nic nemění).
+
+Stáhnout: [Tatka-tablet-1.9.3.zip](verze/Tatka-tablet-1.9.3.zip)
+
 ## 1.9.2 (2026-12-19)
 
 - Menší zátěž: kontrola dlaždic a lišty běží řidčeji a jen když je to potřeba (hlavně při přehrávání v pozadí).
