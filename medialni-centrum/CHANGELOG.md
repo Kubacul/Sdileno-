@@ -1,5 +1,13 @@
 # Mediální centrum – přehled změn
 
+## 1.3.2 (2026-12-19)
+
+- Mediální centrum je i v nabídce Start (doplní se i při aktualizaci).
+- Instalace vypne režim tabletu, aby po přihlášení naběhla plocha místo celoobrazovkového Startu.
+- Návod: co dělat, když se místo plochy ukazuje Start.
+
+Stáhnout: [Tatka-tablet-1.3.2.zip](verze/Tatka-tablet-1.3.2.zip)
+
 ## 1.3.1 (2026-12-19)
 
 - Instalace: klepnutí prstem do okna nastavení už skript nepozastaví (vypnutý režim „Vybrat“).
