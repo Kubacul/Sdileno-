@@ -1,8 +1,18 @@
 {
-  "verze": "1.7.0",
+  "verze": "1.8.0",
   "datum": "2026-12-19",
-  "soubor": "verze/Tatka-tablet-1.7.0.zip",
+  "soubor": "verze/Tatka-tablet-1.8.0.zip",
   "historie": [
+    {
+      "verze": "1.8.0",
+      "datum": "2026-12-19",
+      "zmeny": [
+        "Zapnutí televize z tabletu: probuzení po síti (Wake-on-LAN) a povel „probudit“. Televize musí mít zapnuté probuzení po síti.",
+        "Videa jde poslat na televizi: v dlaždici Videa „Přehrávat na: Televize“ (přes Chromecast ve VLC).",
+        "Tlačítko „Na televizi“ u OBRAZ: bezdrátové zrcadlení celé obrazovky (u televizí s Miracastem).",
+        "Nápověda a návod doplněny o zapnutí televize a promítání."
+      ]
+    },
     {
       "verze": "1.7.0",
       "datum": "2026-12-19",

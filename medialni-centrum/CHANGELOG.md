@@ -1,5 +1,14 @@
 # Mediální centrum – přehled změn
 
+## 1.8.0 (2026-12-19)
+
+- Zapnutí televize z tabletu: probuzení po síti (Wake-on-LAN) a povel „probudit“. Televize musí mít zapnuté probuzení po síti.
+- Videa jde poslat na televizi: v dlaždici Videa „Přehrávat na: Televize“ (přes Chromecast ve VLC).
+- Tlačítko „Na televizi“ u OBRAZ: bezdrátové zrcadlení celé obrazovky (u televizí s Miracastem).
+- Nápověda a návod doplněny o zapnutí televize a promítání.
+
+Stáhnout: [Tatka-tablet-1.8.0.zip](verze/Tatka-tablet-1.8.0.zip)
+
 ## 1.7.0 (2026-12-19)
 
 - Nová dlaždice Televize: dálkový ovladač na Android TV / Google TV (jako aplikace remoteATV).
