@@ -1,15 +1,22 @@
 {
-  "verze": "1.3.2",
+  "verze": "1.3.3",
   "datum": "2026-12-19",
-  "soubor": "verze/Tatka-tablet-1.3.2.zip",
+  "soubor": "verze/Tatka-tablet-1.3.3.zip",
   "historie": [
+    {
+      "verze": "1.3.3",
+      "datum": "2026-12-19",
+      "zmeny": [
+        "Funguje v režimu tabletu: ⌂ Menu a ✕ Zavřít vrátí rovnou do mediálního centra, ne na Start.",
+        "Instalace už režim tabletu nevypíná.",
+        "Návod: jak si mediální centrum připnout jako dlaždici na Start."
+      ]
+    },
     {
       "verze": "1.3.2",
       "datum": "2026-12-19",
       "zmeny": [
-        "Mediální centrum je i v nabídce Start (doplní se i při aktualizaci).",
-        "Instalace vypne režim tabletu, aby po přihlášení naběhla plocha místo celoobrazovkového Startu.",
-        "Návod: co dělat, když se místo plochy ukazuje Start."
+        "Mediální centrum je i v nabídce Start (doplní se i při aktualizaci)."
       ]
     },
     {
