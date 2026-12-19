@@ -1,5 +1,15 @@
 # Mediální centrum – přehled změn
 
+## 1.9.0 (2026-12-19)
+
+- Ovládání tabletu z mobilu: Nastavení → Ovládání z mobilu ukáže QR kód, mobil se připojí přes Wi-Fi.
+- Na mobilu je živý obraz tabletu – klepnutí do obrazu klepne na tabletu.
+- Ovládací prvky na mobilu: Menu, Zavřít, pauza, šipky, hlasitost, dlaždice, výstup zvuku, režim obrazu a ovladač televize.
+- Přístup chráněný kódem v QR; tlačítkem Nový kód se odpojí všechny mobily. Ovládání z mobilu jde vypnout.
+- Instalace přidá pravidlo firewallu (jen domácí síť); u aktualizace se o něj mediální centrum řekne samo.
+
+Stáhnout: [Tatka-tablet-1.9.0.zip](verze/Tatka-tablet-1.9.0.zip)
+
 ## 1.8.0 (2026-12-19)
 
 - Zapnutí televize z tabletu: probuzení po síti (Wake-on-LAN) a povel „probudit“. Televize musí mít zapnuté probuzení po síti.

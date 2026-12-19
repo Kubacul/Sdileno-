@@ -1,8 +1,19 @@
 {
-  "verze": "1.8.0",
+  "verze": "1.9.0",
   "datum": "2026-12-19",
-  "soubor": "verze/Tatka-tablet-1.8.0.zip",
+  "soubor": "verze/Tatka-tablet-1.9.0.zip",
   "historie": [
+    {
+      "verze": "1.9.0",
+      "datum": "2026-12-19",
+      "zmeny": [
+        "Ovládání tabletu z mobilu: Nastavení → Ovládání z mobilu ukáže QR kód, mobil se připojí přes Wi-Fi.",
+        "Na mobilu je živý obraz tabletu – klepnutí do obrazu klepne na tabletu.",
+        "Ovládací prvky na mobilu: Menu, Zavřít, pauza, šipky, hlasitost, dlaždice, výstup zvuku, režim obrazu a ovladač televize.",
+        "Přístup chráněný kódem v QR; tlačítkem Nový kód se odpojí všechny mobily. Ovládání z mobilu jde vypnout.",
+        "Instalace přidá pravidlo firewallu (jen domácí síť); u aktualizace se o něj mediální centrum řekne samo."
+      ]
+    },
     {
       "verze": "1.8.0",
       "datum": "2026-12-19",
