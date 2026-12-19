@@ -1,8 +1,17 @@
 {
-  "verze": "1.9.3",
+  "verze": "1.10.0",
   "datum": "2026-12-19",
-  "soubor": "verze/Tatka-tablet-1.9.3.zip",
+  "soubor": "verze/Tatka-tablet-1.10.0.zip",
   "historie": [
+    {
+      "verze": "1.10.0",
+      "datum": "2026-12-19",
+      "zmeny": [
+        "Klepnutím na štítek baterie se otevřou podrobnosti: kdy bude nabito, do kdy vydrží, rychlost nabíjení/vybíjení, výkon, stav (opotřebení) baterie.",
+        "Graf historie nabití za 24 hodin nebo 7 dní, se zvýrazněným nabíjením.",
+        "Historie baterie se zapisuje do C:\\MedialniCentrum\\baterie-log.txt (posledních 8 dní, je i v diagnostice)."
+      ]
+    },
     {
       "verze": "1.9.3",
       "datum": "2026-12-19",
