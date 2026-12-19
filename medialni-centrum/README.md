@@ -7,6 +7,7 @@ Z tabletu s Windows 8.1 / 10 udělá mediální centrum s velkými dlaždicemi.
 - **Co je nového:** [CHANGELOG.md](CHANGELOG.md)
 
 Instalace: rozbalit, přečíst `NAVOD.txt`, spustit `1-NASTAVIT-TABLET.cmd`.
+Ovládání: nápověda přímo v mediálním centru (tlačítko ?), text je v `launcher/napoveda.txt`.
 Aktualizace: v mediálním centru Nastavení → Vyhledat aktualizace (čte `verze.json`).
 
 ## Jak vydat novou verzi

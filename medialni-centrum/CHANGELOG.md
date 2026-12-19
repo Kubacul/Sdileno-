@@ -1,5 +1,12 @@
 # Mediální centrum – přehled změn
 
+## 1.6.0 (2026-12-19)
+
+- Nápověda přímo v mediálním centru: tlačítko ? nahoře nebo Nastavení → Nápověda. Obsah s rychlými skoky na jednotlivé části.
+- Aktualizovaný návod k instalaci (stažení z GitHubu, odblokování ZIPu, všechny otázky instalace, ruční doinstalování programů, odinstalování).
+
+Stáhnout: [Tatka-tablet-1.6.0.zip](verze/Tatka-tablet-1.6.0.zip)
+
 ## 1.5.0 (2026-12-19)
 
 - Stav baterie vedle hodin: procenta, ⚡ = nabíjí se, ✓ = nabito na nabíječce.
